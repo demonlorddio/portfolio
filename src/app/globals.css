@@ -1,0 +1,2317 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+}
+
+/* Base CSS Custom Properties - will be overridden by ThemeProvider */
+:root {
+  --color-background: #030712;
+  --color-foreground: #f1f5f9;
+  --color-primary: #00ff88;
+  --color-primary-foreground: #030712;
+  --color-secondary: #1f2937;
+  --color-secondary-foreground: #f1f5f9;
+  --color-accent: #00ccff;
+  --color-accent-foreground: #030712;
+  --color-muted: #111827;
+  --color-muted-foreground: #6b7280;
+  --color-border: #374151;
+  --color-card: #0f172a;
+  --color-card-foreground: #f1f5f9;
+
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+
+  --cursor-color: #ffffff;
+  --cursor-glow: #00ff88;
+  --glow-intensity: 0.6;
+  --float-speed: 6s;
+  --pulse-speed: 3s;
+  --transition-duration: 0.3s;
+  --particle-colors: #00ff88, #00ccff, #ff0066, #ffff00, #ffffff;
+  --background-pattern: dots;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    transition: background-color var(--transition-duration), color var(--transition-duration);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: var(--font-sans);
+    transition: background-color var(--transition-duration), color var(--transition-duration);
+  }
+
+  /* Font utility classes */
+  .font-mono {
+    font-family: var(--font-mono) !important;
+  }
+
+  .font-sans {
+    font-family: var(--font-sans) !important;
+  }
+
+  .font-display {
+    font-family: var(--font-display) !important;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-background);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-muted);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-primary);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: var(--color-background);
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    color: var(--color-primary-foreground);
+  }
+
+  /* Focus visible */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 4px var(--color-background);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animateIn 0.5s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Gradient text using theme colors */
+  .gradient-text {
+    background: linear-gradient(to right, var(--color-primary), var(--color-accent), var(--color-primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% auto;
+    animation: gradientShift 3s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Glow effects using theme colors */
+  .glow-primary {
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) calc(var(--glow-intensity) * 100%), transparent),
+                0 0 40px color-mix(in srgb, var(--color-primary) calc(var(--glow-intensity) * 50%), transparent);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) calc(var(--glow-intensity) * 100%), transparent),
+                0 0 40px color-mix(in srgb, var(--color-accent) calc(var(--glow-intensity) * 50%), transparent);
+  }
+
+  /* Glass morphism using theme colors */
+  .glass {
+    background-color: color-mix(in srgb, var(--color-card) 80%, transparent);
+    backdrop-filter: blur(24px);
+    border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+  }
+
+  .glass-dark {
+    background-color: color-mix(in srgb, var(--color-background) 80%, transparent);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Card base */
+  .card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    color: var(--color-card-foreground);
+  }
+
+  .card:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+  }
+
+  /* Button variants */
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    border: 1px solid var(--color-primary);
+  }
+
+  .btn-primary:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 90%, white);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--color-muted);
+    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+    color: var(--color-primary);
+  }
+
+  .btn-accent {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    border: 1px solid var(--color-accent);
+  }
+
+  .btn-accent:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 90%, white);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-foreground);
+    border: 1px solid transparent;
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-secondary);
+    border-color: var(--color-border);
+  }
+
+  /* Input styles */
+  .input {
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    color: var(--color-foreground);
+  }
+
+  .input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+
+  .input::placeholder {
+    color: var(--color-muted-foreground);
+  }
+
+  /* Badge/tag */
+  .badge {
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    color: var(--color-muted-foreground);
+  }
+
+  .badge:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+    color: var(--color-primary);
+  }
+}
+
+/* Keyframes for animations - use CSS variables for timing */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float {
+  animation: float var(--float-speed) ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow var(--pulse-speed) ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease-out forwards;
+}
+
+/* Terminal cursor blink */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.caret-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pulse-glow,
+  .animate-slide-up {
+    animation: none !important;
+  }
+}
+
+/* Background patterns */
+.bg-pattern-grid {
+  background-image:
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.bg-pattern-dots {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-pattern-mesh {
+  background-image:
+    radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--color-primary) 15%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, color-mix(in srgb, var(--color-accent) 15%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 40% 60%, color-mix(in srgb, var(--color-primary) 10%, transparent) 0%, transparent 40%);
+}
+
+.bg-pattern-stars {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, var(--color-primary) 50%, transparent),
+    radial-gradient(1px 1px at 30% 40%, var(--color-accent) 50%, transparent),
+    radial-gradient(1px 1px at 50% 60%, var(--color-primary) 50%, transparent),
+    radial-gradient(2px 2px at 70% 80%, var(--color-accent) 50%, transparent),
+    radial-gradient(1px 1px at 90% 10%, var(--color-primary) 50%, transparent);
+  background-size: 200px 200px;
+  animation: starfield 20s linear infinite;
+}
+
+@keyframes starfield {
+  from { background-position: 0 0; }
+  to { background-position: 200px 200px; }
+}
+
+/* Theme-specific overrides using data-theme attribute */
+[data-theme="cyberpunk"] {
+  /* Glitch text effect */
+  .glitch-text {
+    position: relative;
+    text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent);
+    animation: glitch 2s infinite linear alternate-reverse;
+  }
+
+  .glitch-text::before,
+  .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .glitch-text::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--color-accent);
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim 5s infinite linear alternate-reverse;
+  }
+
+  .glitch-text::after {
+    left: -2px;
+    text-shadow: -2px 0 var(--color-primary);
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim2 5s infinite linear alternate-reverse;
+  }
+}
+
+@keyframes glitch {
+  0%, 100% { text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent); }
+  20% { text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent); }
+  21% { text-shadow: -0.05em 0 0 var(--color-primary), 0.05em 0 0 var(--color-accent); }
+  40% { text-shadow: -0.05em 0 0 var(--color-primary), 0.05em 0 0 var(--color-accent); }
+  41% { text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent); }
+  60% { text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent); }
+  61% { text-shadow: -0.05em 0 0 var(--color-primary), 0.05em 0 0 var(--color-accent); }
+  80% { text-shadow: -0.05em 0 0 var(--color-primary), 0.05em 0 0 var(--color-accent); }
+  81% { text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent); }
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(31px, 9999px, 94px, 0); }
+  20% { clip: rect(7px, 9999px, 62px, 0); }
+  40% { clip: rect(87px, 9999px, 30px, 0); }
+  60% { clip: rect(12px, 9999px, 45px, 0); }
+  80% { clip: rect(55px, 9999px, 12px, 0); }
+  100% { clip: rect(31px, 9999px, 94px, 0); }
+}
+
+@keyframes glitch-anim2 {
+  0% { clip: rect(65px, 9999px, 119px, 0); }
+  20% { clip: rect(15px, 9999px, 87px, 0); }
+  40% { clip: rect(42px, 9999px, 98px, 0); }
+  60% { clip: rect(99px, 9999px, 33px, 0); }
+  80% { clip: rect(77px, 9999px, 102px, 0); }
+  100% { clip: rect(65px, 9999px, 119px, 0); }
+}
+
+[data-theme="retro"] {
+  /* CRT scanlines */
+  .crt-overlay::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.15) 2px,
+      rgba(0, 0, 0, 0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+    animation: scanline 0.1s linear infinite;
+  }
+
+  /* Pixel font rendering */
+  .font-display, .font-sans, .font-mono {
+    image-rendering: pixelated;
+    font-smooth: never;
+    -webkit-font-smoothing: none;
+  }
+}
+
+[data-theme="minimal"] {
+  /* Extra subtle animations */
+  .animate-float {
+    animation-duration: 12s !important;
+  }
+}
+
+[data-theme="space"] {
+  /* Star twinkle */
+  .star-twinkle {
+    animation: twinkle 3s ease-in-out infinite;
+  }
+}
+
+/* Keyframes for theme-specific animations - must be at top level */
+@keyframes scanline {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ============================================================
+   osu! Theme — DDLC Skin v1.0 inspired redesign
+   Uses the skin assets copied into public/osu-skin:
+   - menu-background.jpg for the DDLC classroom/artwork background
+   - menu-button-background.png for the Doki Doki nav/chrome texture
+   - comboburst-0.png as a side decoration that stays away from content
+   - cursor.png, cursortrail.png, approachcircle.png, cursormiddle.png for cursor
+   ============================================================ */
+
+[data-theme="osu"] body {
+  background: #16070b;
+}
+
+/* ---- Background artwork (image-backed DDLC skin) ---- */
+.osu-artwork {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background: #16070b;
+}
+
+.osu-ddlc-background {
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(1.08) contrast(0.92) brightness(0.58) blur(1px);
+  transform: scale(1.02);
+}
+
+.osu-background-soften {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(22, 7, 11, 0.92) 0%, rgba(22, 7, 11, 0.62) 34%, rgba(22, 7, 11, 0.46) 68%, rgba(22, 7, 11, 0.82) 100%),
+    linear-gradient(180deg, rgba(22, 7, 11, 0.84) 0%, rgba(22, 7, 11, 0.28) 46%, rgba(22, 7, 11, 0.9) 100%);
+}
+
+.osu-combo-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.18;
+  animation: ddlc-glow-drift 28s ease-in-out infinite;
+}
+
+.osu-combo-glow-yellow {
+  width: 34vw;
+  height: 34vw;
+  top: 5%;
+  left: 7%;
+  background: #ffc000;
+}
+
+.osu-combo-glow-green {
+  width: 28vw;
+  height: 28vw;
+  bottom: 6%;
+  left: 18%;
+  background: #00ca00;
+  animation-delay: -6s;
+}
+
+.osu-combo-glow-blue {
+  width: 30vw;
+  height: 30vw;
+  top: 18%;
+  right: 8%;
+  background: #127cff;
+  animation-delay: -12s;
+}
+
+.osu-combo-glow-red {
+  width: 42vw;
+  height: 42vw;
+  bottom: -12%;
+  right: 16%;
+  background: #f21839;
+  opacity: 0.24;
+  animation-delay: -18s;
+}
+
+.osu-comboburst-decor {
+  position: absolute;
+  right: max(2rem, 3vw);
+  bottom: 4rem;
+  width: clamp(170px, 22vw, 360px);
+  height: auto;
+  opacity: 0.34;
+  filter: drop-shadow(0 0 24px rgba(18, 124, 255, 0.36));
+  transform: translateX(12%);
+}
+
+.osu-menu-texture {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 190px;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(22, 7, 11, 0.55) 45%, rgba(22, 7, 11, 0.95) 100%),
+    url('/osu-skin/menu-button-background.png') center bottom / auto 155px repeat-x;
+  opacity: 0.28;
+  mix-blend-mode: screen;
+}
+
+.osu-readability-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at center, rgba(22, 7, 11, 0.74) 0%, rgba(22, 7, 11, 0.52) 38%, rgba(22, 7, 11, 0.78) 100%),
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.08) 0%, transparent 36%);
+}
+
+.osu-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(13, 2, 6, 0.92) 100%);
+}
+
+/* ---- Top/bottom bars: DDLC skin menu chrome ---- */
+.osu-top-bar,
+.osu-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 24px;
+  background:
+    linear-gradient(90deg, rgba(59, 16, 27, 0.94), rgba(112, 24, 46, 0.82), rgba(59, 16, 27, 0.94)),
+    url('/osu-skin/menu-button-background.png') center / auto 82px repeat-x;
+  background-blend-mode: multiply, normal;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.osu-top-bar {
+  top: 0;
+  height: 72px;
+  border-bottom: 1px solid rgba(255, 221, 231, 0.22);
+}
+
+.osu-bottom-bar {
+  bottom: 0;
+  min-height: 88px;
+  border-top: 1px solid rgba(255, 221, 231, 0.22);
+}
+
+.osu-top-bar-left,
+.osu-top-bar-center,
+.osu-top-bar-right,
+.osu-bottom-bar-left,
+.osu-bottom-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.osu-top-bar-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  color: #fff7fa;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 18px rgba(242, 24, 57, 0.42);
+}
+
+.osu-top-bar-btn {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #ffddec;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 221, 231, 0.18);
+  transition: all 0.2s ease;
+}
+
+.osu-top-bar-btn:hover {
+  color: #ffffff;
+  background: rgba(242, 24, 57, 0.22);
+  border-color: rgba(255, 192, 203, 0.42);
+  box-shadow: 0 0 18px rgba(242, 24, 57, 0.3);
+}
+
+/* ---- Floating Pill Navigation ---- */
+.osu-pill-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.osu-pill-nav-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(10, 4, 8, 0.72);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 221, 231, 0.18);
+  border-radius: 9999px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+}
+
+.osu-pill-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(255, 247, 250, 0.6);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+  overflow: visible;
+}
+
+.osu-pill-item:hover {
+  color: rgba(255, 247, 250, 0.9);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.osu-pill-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(10, 4, 8, 0.8), 0 0 0 4px var(--pill-color, #f21839);
+}
+
+.osu-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pill-color, #f21839);
+  flex-shrink: 0;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.osu-pill-item:hover .osu-pill-dot {
+  box-shadow: 0 0 8px var(--pill-color, #f21839);
+  transform: scale(1.2);
+}
+
+.osu-pill-label {
+  white-space: nowrap;
+}
+
+.osu-pill-indicator {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pill-color, #f21839);
+  box-shadow: 0 0 8px var(--pill-color, #f21839);
+}
+
+.osu-pill-nav .osu-pill-item.osu-pill-active {
+  color: rgba(255, 247, 250, 0.95);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.osu-pill-nav .osu-pill-item.osu-pill-active .osu-pill-dot {
+  box-shadow: 0 0 10px var(--pill-color, #f21839);
+  transform: scale(1.3);
+}
+
+.osu-version {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.6875rem;
+  color: rgba(255, 247, 250, 0.45);
+  letter-spacing: 0.04em;
+}
+
+/* ---- Hero adjustments when osu theme active ---- */
+[data-theme="osu"] #hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 9rem;
+  padding-bottom: 8rem;
+}
+
+[data-theme="osu"] #hero .hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: min(52rem, calc(100vw - 2rem));
+  padding: clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+  background:
+    linear-gradient(135deg, rgba(45, 10, 20, 0.88), rgba(22, 7, 11, 0.74)),
+    radial-gradient(circle at top, rgba(255, 192, 203, 0.18), transparent 55%);
+  border: 1px solid rgba(255, 221, 231, 0.24);
+  border-radius: 30px;
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.45),
+    0 0 55px rgba(242, 24, 57, 0.22),
+    inset 0 1px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+[data-theme="osu"] #hero .hero-content::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  border-radius: 38px;
+  background: url('/osu-skin/hitcircleoverlay.png') left top / 118px 118px no-repeat,
+              url('/osu-skin/hitcircleoverlay.png') right bottom / 92px 92px no-repeat;
+  opacity: 0.26;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+}
+
+[data-theme="osu"] #hero h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3rem, 8vw, 6rem);
+  color: #fff7fa;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(242, 24, 57, 0.74),
+    0 0 44px rgba(255, 192, 0, 0.22);
+}
+
+[data-theme="osu"] #hero p {
+  color: #ffd0dc;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  max-width: 60ch;
+  margin-left: auto;
+  margin-right: auto;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="osu"] #hero .cta-button {
+  margin-top: 2rem;
+  padding: 1rem 2.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  background:
+    linear-gradient(135deg, #f21839, #ff6f91),
+    url('/osu-skin/menu-button-background.png') center / auto 100% repeat-x;
+  color: #ffffff;
+  border: 1px solid rgba(255, 221, 231, 0.4);
+  box-shadow: 0 0 30px rgba(242, 24, 57, 0.5), inset 0 1px rgba(255, 255, 255, 0.24);
+  transition: all 0.2s ease;
+}
+
+[data-theme="osu"] #hero .cta-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 50px rgba(242, 24, 57, 0.78), 0 0 24px rgba(255, 192, 0, 0.28);
+}
+
+/* ---- Section content glass cards ---- */
+[data-theme="osu"] section > div.max-w-6xl,
+[data-theme="osu"] section > div.container {
+  position: relative;
+  z-index: 5;
+}
+
+[data-theme="osu"] .osu-section-card,
+[data-theme="osu"] .card,
+[data-theme="osu"] .glass {
+  background:
+    linear-gradient(135deg, rgba(37, 10, 18, 0.9), rgba(22, 7, 11, 0.78));
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 221, 231, 0.2);
+  border-radius: 22px;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="osu"] .gradient-text {
+  background: linear-gradient(90deg, #ffc000, #f21839, #ff8db0, #127cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- SectionNavigator as vertical osu/DDLC dots on right ---- */
+[data-theme="osu"] .osu-section-nav {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 10px;
+  background: rgba(37, 10, 18, 0.82);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 221, 231, 0.2);
+  border-radius: 9999px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme="osu"] .osu-section-nav-item {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffd0dc;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  transition: all 0.22s ease;
+  cursor: pointer;
+}
+
+[data-theme="osu"] .osu-section-nav-item:hover {
+  background: #ffc000;
+  transform: scale(1.28);
+  box-shadow: 0 0 14px rgba(255, 192, 0, 0.8);
+}
+
+[data-theme="osu"] .osu-section-nav-item.osu-active {
+  background: #f21839;
+  box-shadow: 0 0 16px rgba(242, 24, 57, 0.9), 0 0 28px rgba(255, 192, 0, 0.24);
+  border-color: #fff7fa;
+}
+
+/* ---- Glow utility ---- */
+[data-theme="osu"] .glow-osu {
+  box-shadow:
+    0 0 20px rgba(242, 24, 57, 0.62),
+    0 0 40px rgba(255, 192, 0, 0.26),
+    0 0 60px rgba(255, 141, 176, 0.22);
+}
+
+/* ---- Circular hit-circle buttons ---- */
+[data-theme="osu"] .osu-circle {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-theme="osu"] .osu-circle::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background: url('/osu-skin/hitcircleoverlay.png') center / contain no-repeat;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+[data-theme="osu"] .osu-circle:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 30px rgba(242, 24, 57, 0.72), 0 0 60px rgba(255, 192, 0, 0.25);
+}
+
+[data-theme="osu"] .osu-circle:active {
+  transform: scale(0.92);
+}
+
+@keyframes ddlc-glow-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(2vw, -1.5vw) scale(1.07); }
+  70% { transform: translate(-1.5vw, 2vw) scale(0.95); }
+}
+
+/* osu! Beat pulse animation */
+@keyframes beat-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(242, 24, 57, 0.42);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 42px rgba(255, 192, 0, 0.42);
+  }
+}
+
+/* osu! Ripple effect */
+@keyframes osu-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* osu! Slide in animation */
+@keyframes osu-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* osu! Bounce animation */
+@keyframes osu-bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (max-width: 768px) {
+  .osu-top-bar,
+  .osu-bottom-bar {
+    padding-inline: 14px;
+  }
+
+  .osu-pill-nav {
+    bottom: 16px;
+  }
+
+  .osu-pill-nav-track {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .osu-pill-item {
+    padding: 6px 12px;
+    font-size: 0.6875rem;
+    gap: 5px;
+  }
+
+  .osu-pill-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .osu-comboburst-decor {
+    opacity: 0.18;
+    right: -4rem;
+  }
+
+  [data-theme="osu"] .osu-section-nav {
+    right: 12px;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Hollow Knight Theme Styles
+   ───────────────────────────────────────────── */
+
+[data-theme="hollowknight"] {
+  --font-display: 'Cinzel', 'Playfair Display', serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+/* Parallax map layers */
+[data-theme="hollowknight"] .hk-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+[data-theme="hollowknight"] .hk-void-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 40%, rgba(138,180,212,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 60%, rgba(232,99,42,0.04) 0%, transparent 50%),
+              linear-gradient(180deg, #05050a 0%, #08080c 40%, #0a0a14 100%);
+}
+
+/* Main active map — full-bleed immersive */
+[data-theme="hollowknight"] .hk-map-layer-active {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  will-change: transform;
+}
+
+/* Ambient secondary map layer — subtle, slow parallax */
+[data-theme="hollowknight"] .hk-map-layer-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.18;
+  will-change: transform;
+}
+
+[data-theme="hollowknight"] .hk-map-image {
+  filter: sepia(0.15) saturate(0.75) brightness(0.55) contrast(1.1);
+}
+
+[data-theme="hollowknight"] .hk-map-image-ambient {
+  filter: sepia(0.25) saturate(0.5) brightness(0.4) contrast(1.05);
+  opacity: 1;
+}
+
+/* Map area transition — fade between sections */
+@keyframes hk-map-fade-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+[data-theme="hollowknight"] .hk-map-container {
+  position: absolute;
+  inset: 0;
+  animation: hk-map-fade-in 1.2s ease-out forwards;
+}
+
+/* Map border frame */
+[data-theme="hollowknight"] .hk-map-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-theme="hollowknight"] .hk-map-corner {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 2px solid rgba(138,180,212,0.35);
+}
+
+[data-theme="hollowknight"] .hk-map-corner-tl {
+  top: 20px;
+  left: 20px;
+  border-right: none;
+  border-bottom: none;
+}
+
+[data-theme="hollowknight"] .hk-map-corner-tr {
+  top: 20px;
+  right: 20px;
+  border-left: none;
+  border-bottom: none;
+}
+
+[data-theme="hollowknight"] .hk-map-corner-bl {
+  bottom: 20px;
+  left: 20px;
+  border-right: none;
+  border-top: none;
+}
+
+[data-theme="hollowknight"] .hk-map-corner-br {
+  bottom: 20px;
+  right: 20px;
+  border-left: none;
+  border-top: none;
+}
+
+[data-theme="hollowknight"] .hk-map-border-top,
+[data-theme="hollowknight"] .hk-map-border-bottom {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138,180,212,0.3), transparent);
+}
+
+[data-theme="hollowknight"] .hk-map-border-top { top: 48px; }
+[data-theme="hollowknight"] .hk-map-border-bottom { bottom: 48px; }
+
+[data-theme="hollowknight"] .hk-map-border-left,
+[data-theme="hollowknight"] .hk-map-border-right {
+  position: absolute;
+  top: 80px;
+  bottom: 80px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(138,180,212,0.3), transparent);
+}
+
+[data-theme="hollowknight"] .hk-map-border-left { left: 48px; }
+[data-theme="hollowknight"] .hk-map-border-right { right: 48px; }
+
+/* Vignette */
+[data-theme="hollowknight"] .hk-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(4,4,8,0.7) 100%);
+  pointer-events: none;
+}
+
+/* Rain / infection particles */
+[data-theme="hollowknight"] .hk-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+[data-theme="hollowknight"] .hk-rain-drop {
+  position: absolute;
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(to bottom, transparent, rgba(138,180,212,0.25));
+  animation: hk-rain-fall linear infinite;
+  top: -20px;
+}
+
+@keyframes hk-rain-fall {
+  0%   { transform: translateY(-20px); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* Floating dust particles */
+[data-theme="hollowknight"] .hk-dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+
+[data-theme="hollowknight"] .hk-dust-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(138,180,212,0.8), transparent);
+  box-shadow: 0 0 6px rgba(138,180,212,0.5);
+  animation: hk-dust-float linear infinite;
+}
+
+@keyframes hk-dust-float {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.7; }
+  100% { transform: translateY(-120px) translateX(30px); opacity: 0; }
+}
+
+/* Area name banner */
+[data-theme="hollowknight"] .hk-area-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 28px;
+  border: 1px solid rgba(138,180,212,0.25);
+  background: rgba(8,8,12,0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 20px rgba(138,180,212,0.1), inset 0 0 20px rgba(138,180,212,0.05);
+}
+
+[data-theme="hollowknight"] .hk-area-name-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-theme="hollowknight"] .hk-area-map-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-shadow: 0 0 10px rgba(138,180,212,0.6);
+}
+
+[data-theme="hollowknight"] .hk-area-section-name {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(200,200,212,0.5);
+}
+
+/* Quest log trigger */
+[data-theme="hollowknight"] .hk-quest-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8,8,12,0.9);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 12px rgba(138,180,212,0.2), inset 0 0 12px rgba(138,180,212,0.05);
+  transition: all 0.3s ease;
+}
+
+/* Quest log panel */
+[data-theme="hollowknight"] .hk-quest-log {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="hollowknight"] .hk-quest-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4,4,8,0.85);
+  backdrop-filter: blur(6px);
+}
+
+[data-theme="hollowknight"] .hk-quest-panel {
+  position: relative;
+  width: min(520px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid rgba(138,180,212,0.3);
+  background: rgba(8,8,12,0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 40px rgba(138,180,212,0.15), inset 0 0 60px rgba(8,8,12,0.8);
+}
+
+[data-theme="hollowknight"] .hk-quest-frame {
+  padding: 24px 20px 20px;
+}
+
+[data-theme="hollowknight"] .hk-quest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(138,180,212,0.2);
+}
+
+[data-theme="hollowknight"] .hk-quest-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-shadow: 0 0 12px rgba(138,180,212,0.5);
+}
+
+[data-theme="hollowknight"] .hk-quest-close {
+  background: none;
+  border: 1px solid rgba(138,180,212,0.3);
+  color: var(--color-primary);
+  font-size: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+[data-theme="hollowknight"] .hk-quest-close:hover {
+  background: rgba(138,180,212,0.15);
+  box-shadow: 0 0 10px rgba(138,180,212,0.4);
+}
+
+[data-theme="hollowknight"] .hk-quest-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-theme="hollowknight"] .hk-quest-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(18,18,28,0.6);
+  border: 1px solid rgba(42,42,58,0.5);
+  border-radius: 4px;
+  text-align: left;
+  color: inherit;
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+}
+
+[data-theme="hollowknight"] .hk-quest-entry:hover {
+  border-color: rgba(138,180,212,0.4);
+  background: rgba(138,180,212,0.06);
+  box-shadow: 0 0 12px rgba(138,180,212,0.1);
+}
+
+[data-theme="hollowknight"] .hk-quest-entry-active {
+  border-color: rgba(138,180,212,0.5);
+  background: rgba(138,180,212,0.1);
+  box-shadow: 0 0 16px rgba(138,180,212,0.15);
+}
+
+[data-theme="hollowknight"] .hk-quest-portrait {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 2px solid;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8,8,12,0.8);
+  box-shadow: 0 0 10px rgba(138,180,212,0.2);
+}
+
+[data-theme="hollowknight"] .hk-quest-portrait-img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="hollowknight"] .hk-quest-entry-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-theme="hollowknight"] .hk-quest-entry-map {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme="hollowknight"] .hk-quest-entry-label {
+  font-size: 13px;
+  color: rgba(200,200,212,0.7);
+  letter-spacing: 0.05em;
+}
+
+[data-theme="hollowknight"] .hk-quest-active-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+[data-theme="hollowknight"] .hk-quest-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(42,42,58,0.5);
+  text-align: center;
+}
+
+[data-theme="hollowknight"] .hk-quest-footer-text {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(90,90,114,0.7);
+  font-style: italic;
+}
+
+/* Sprite decorations — floating atmospheric PNG frames */
+[data-theme="hollowknight"] .hk-sprite-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+[data-theme="hollowknight"] .hk-sprite-float {
+  image-rendering: pixelated;
+  animation: hk-sprite-float 4s ease-in-out infinite;
+}
+
+@keyframes hk-sprite-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.03); }
+}
+
+/* Dedicated sprite-sheet animation class — bg-size = full sheet, element matches aspect ratio */
+.hk-sprite-idle {
+  background-image: var(--hk-sheet);
+  background-size: var(--hk-bg-w, 192px) var(--hk-bg-h, 32px);
+  background-position: var(--hk-bgp-x, 0) var(--hk-bgp-y, 0);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Sprite-sheet idle cycle animations (vertical frame sweep) */
+/* Elderbug: 6 frames at rows 22,205,387,571,754,936 — each ~162px tall */
+@keyframes hk-elderbug-idle {
+  from { background-position: 0px -22px; }
+  to   { background-position: 0px -936px; }
+}
+
+/* Grimmchild: 6 idle frames in row 0 of a 6-col grid (1347×738 sheet) */
+@keyframes hk-grimmchild-idle {
+  from { background-position: 0px 0px; }
+  to   { background-position: -1125px 0px; }
+}
+
+@keyframes hk-stag-pulse {
+  0%, 100% { box-shadow: 0 0 30px 10px rgba(255,200,100,0.4); }
+  50% { box-shadow: 0 0 50px 20px rgba(255,200,100,0.6); }
+}
+
+/* Section navigator — Hollow Knight style */
+[data-theme="hollowknight"] .hk-section-nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid rgba(42,42,58,0.5);
+  background: rgba(8,8,12,0.85);
+  backdrop-filter: blur(4px);
+  color: rgba(200,200,212,0.5);
+  transition: all 0.3s ease;
+  font-family: var(--font-display);
+  cursor: pointer;
+  text-align: left;
+  min-width: 180px;
+}
+
+[data-theme="hollowknight"] .hk-section-nav-item:hover {
+  border-color: rgba(138,180,212,0.5);
+  color: var(--color-primary);
+  background: rgba(138,180,212,0.08);
+  box-shadow: 0 0 12px rgba(138,180,212,0.2);
+}
+
+[data-theme="hollowknight"] .hk-section-nav-active {
+  border-color: rgba(138,180,212,0.6);
+  color: var(--color-primary);
+  background: rgba(138,180,212,0.12);
+  box-shadow: 0 0 18px rgba(138,180,212,0.3);
+}
+
+[data-theme="hollowknight"] .hk-section-nav-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+[data-theme="hollowknight"] .hk-section-nav-area {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(90,90,114,0.7);
+  font-family: var(--font-mono);
+}
+
+/* Hero section — Hollow Knight */
+[data-theme="hollowknight"] #hero,
+[data-theme="hollowknight"] .hero-section {
+  position: relative;
+  z-index: 20;
+}
+
+[data-theme="hollowknight"] .hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(138,180,212,0.5), 0 0 60px rgba(138,180,212,0.2);
+}
+
+[data-theme="hollowknight"] .hero-subtitle {
+  font-family: var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(138,180,212,0.8);
+}
+
+/* About, Skills, Projects, Experience, Contact sections — HK style */
+[data-theme="hollowknight"] #about,
+[data-theme="hollowknight"] #skills,
+[data-theme="hollowknight"] #projects,
+[data-theme="hollowknight"] #experience,
+[data-theme="hollowknight"] #contact,
+[data-theme="hollowknight"] footer {
+  position: relative;
+  z-index: 20;
+}
+
+[data-theme="hollowknight"] h2,
+[data-theme="hollowknight"] .section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-shadow: 0 0 20px rgba(138,180,212,0.4);
+}
+
+[data-theme="hollowknight"] h3,
+[data-theme="hollowknight"] .card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-foreground);
+}
+
+[data-theme="hollowknight"] .card {
+  background: rgba(12,12,20,0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(42,42,58,0.6);
+  box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 30px rgba(8,8,12,0.3);
+  transition: all 0.3s ease;
+}
+
+[data-theme="hollowknight"] .card:hover {
+  border-color: rgba(138,180,212,0.4);
+  box-shadow: 0 0 30px rgba(138,180,212,0.15), inset 0 0 30px rgba(8,8,12,0.3);
+  transform: translateY(-2px);
+}
+
+[data-theme="hollowknight"] .btn-primary {
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(138,180,212,0.15);
+  border: 1px solid rgba(138,180,212,0.5);
+  color: var(--color-primary);
+  box-shadow: 0 0 15px rgba(138,180,212,0.2);
+  transition: all 0.3s ease;
+}
+
+[data-theme="hollowknight"] .btn-primary:hover {
+  background: rgba(138,180,212,0.25);
+  box-shadow: 0 0 30px rgba(138,180,212,0.4);
+  transform: translateY(-1px);
+}
+
+[data-theme="hollowknight"] .skill-bar-track {
+  background: rgba(42,42,58,0.5);
+  border: 1px solid rgba(42,42,58,0.3);
+}
+
+[data-theme="hollowknight"] .skill-bar-fill {
+  background: linear-gradient(90deg, rgba(138,180,212,0.6), rgba(138,180,212,0.9));
+  box-shadow: 0 0 10px rgba(138,180,212,0.5);
+}
+
+[data-theme="hollowknight"] .tag {
+  background: rgba(138,180,212,0.08);
+  border: 1px solid rgba(138,180,212,0.2);
+  color: rgba(138,180,212,0.8);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+[data-theme="hollowknight"] .timeline-dot {
+  background: var(--color-primary);
+  box-shadow: 0 0 12px rgba(138,180,212,0.6);
+}
+
+[data-theme="hollowknight"] .timeline-line {
+  background: rgba(138,180,212,0.3);
+}
+
+[data-theme="hollowknight"] .social-link {
+  border: 1px solid rgba(42,42,58,0.5);
+  background: rgba(12,12,20,0.7);
+  color: rgba(200,200,212,0.7);
+  transition: all 0.3s ease;
+}
+
+[data-theme="hollowknight"] .social-link:hover {
+  border-color: rgba(138,180,212,0.5);
+  color: var(--color-primary);
+  box-shadow: 0 0 15px rgba(138,180,212,0.2);
+  transform: translateY(-2px);
+}
+
+[data-theme="hollowknight"] .input-field {
+  background: rgba(12,12,20,0.8);
+  border: 1px solid rgba(42,42,58,0.6);
+  color: var(--color-foreground);
+}
+
+[data-theme="hollowknight"] .input-field:focus {
+  border-color: rgba(138,180,212,0.5);
+  box-shadow: 0 0 15px rgba(138,180,212,0.15);
+  outline: none;
+}
+
+/* Footer — HK style */
+[data-theme="hollowknight"] .footer {
+  border-top: 1px solid rgba(42,42,58,0.4);
+  background: rgba(8,8,12,0.9);
+  backdrop-filter: blur(8px);
+}
+
+[data-theme="hollowknight"] .footer-text {
+  color: rgba(90,90,114,0.6);
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+/* Music player — HK style */
+[data-theme="hollowknight"] .music-player {
+  background: rgba(8,8,12,0.95);
+  border: 1px solid rgba(138,180,212,0.2);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+}
+
+[data-theme="hollowknight"] .music-track {
+  border-bottom: 1px solid rgba(42,42,58,0.3);
+  transition: all 0.2s;
+}
+
+[data-theme="hollowknight"] .music-track:hover {
+  background: rgba(138,180,212,0.06);
+}
+
+[data-theme="hollowknight"] .music-track-active {
+  background: rgba(138,180,212,0.1);
+  border-left: 3px solid var(--color-primary);
+}
+
+[data-theme="hollowknight"] .music-title {
+  font-family: var(--font-display);
+  color: var(--color-primary);
+}
+
+[data-theme="hollowknight"] .music-artist {
+  color: rgba(90,90,114,0.7);
+}
+
+/* Welcome screen — HK style */
+[data-theme="hollowknight"] .welcome-screen {
+  background: radial-gradient(ellipse at center, rgba(8,8,12,0.95) 0%, rgba(4,4,8,0.98) 100%);
+}
+
+[data-theme="hollowknight"] .welcome-title {
+  font-family: var(--font-display);
+  color: var(--color-primary);
+  text-shadow: 0 0 40px rgba(138,180,212,0.6);
+}
+
+[data-theme="hollowknight"] .welcome-subtitle {
+  font-family: var(--font-display);
+  color: rgba(200,200,212,0.6);
+  letter-spacing: 0.2em;
+}
+
+[data-theme="hollowknight"] .welcome-btn {
+  font-family: var(--font-display);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid rgba(138,180,212,0.5);
+  color: var(--color-primary);
+  box-shadow: 0 0 20px rgba(138,180,212,0.2);
+  transition: all 0.4s ease;
+}
+
+[data-theme="hollowknight"] .welcome-btn:hover {
+  background: rgba(138,180,212,0.15);
+  box-shadow: 0 0 40px rgba(138,180,212,0.4);
+  transform: scale(1.05);
+}
+
+/* Game selector — HK style */
+[data-theme="hollowknight"] .game-selector {
+  background: rgba(8,8,12,0.95);
+  border: 1px solid rgba(42,42,58,0.5);
+  backdrop-filter: blur(8px);
+}
+
+[data-theme="hollowknight"] .game-selector option {
+  background: #08080c;
+  color: var(--color-foreground);
+}
+
+[data-theme="hollowknight"] .game-selector select {
+  background: rgba(12,12,20,0.8);
+  border: 1px solid rgba(42,42,58,0.5);
+  color: var(--color-foreground);
+  font-family: var(--font-display);
+}
+
+[data-theme="hollowknight"] .game-selector select:focus {
+  border-color: rgba(138,180,212,0.5);
+}
+
+/* Scrollbar — HK style */
+[data-theme="hollowknight"] ::-webkit-scrollbar {
+  width: 6px;
+}
+
+[data-theme="hollowknight"] ::-webkit-scrollbar-track {
+  background: rgba(8,8,12,0.5);
+}
+
+[data-theme="hollowknight"] ::-webkit-scrollbar-thumb {
+  background: rgba(138,180,212,0.3);
+  border-radius: 3px;
+}
+
+[data-theme="hollowknight"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(138,180,212,0.5);
+}
+
+/* Animations — HK */
+[data-theme="hollowknight"] .animate-fade-in {
+  animation: hk-fade-in 0.8s ease forwards;
+}
+
+@keyframes hk-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+[data-theme="hollowknight"] .animate-glow-pulse {
+  animation: hk-glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes hk-glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="hollowknight"] .hk-map-layer,
+  [data-theme="hollowknight"] .hk-map-layer-active,
+  [data-theme="hollowknight"] .hk-map-layer-ambient {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  [data-theme="hollowknight"] .hk-rain-drop {
+    animation: none !important;
+  }
+
+  [data-theme="hollowknight"] .hk-dust-particle {
+    animation: none !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Hollow Knight Sprite Sheet Frame Display
+   Usage:
+     <div className="hk-sprite"
+       style={{
+         '--hk-sheet': "url('/hollow-knight/spritepack - Grimmchild.png')",
+         '--hk-cols': 6,
+         '--hk-rows': 14,
+         '--hk-frame': 0,
+         '--hk-size': '32px',
+       }} />
+   Frame index is row-major: frame = row * cols + col
+   ───────────────────────────────────────────── */
+
+/* Primary: uses background-position with CSS calc (no JS math needed) */
+.hk-sprite {
+  position: relative;
+  width: var(--hk-size, 32px);
+  height: var(--hk-size, 32px);
+  background-image: var(--hk-sheet);
+  background-size:
+    calc(var(--hk-cols, 6) * var(--hk-src-size, var(--hk-size, 32px)))
+    calc(var(--hk-rows, 14) * var(--hk-src-size, var(--hk-size, 32px)));
+  background-position: var(--hk-bgp-x, 0) var(--hk-bgp-y, 0);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Fallback: clip-path approach (works in all modern browsers) */
+.hk-sprite-clip {
+  position: relative;
+  width: var(--hk-size, 32px);
+  height: var(--hk-size, 32px);
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+/* Uses CSS custom properties to position the sprite sheet background */
+.hk-sprite-clip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--hk-sheet);
+  background-size:
+    calc(var(--hk-cols, 6) * var(--hk-src-size, var(--hk-size, 32px)))
+    calc(var(--hk-rows, 14) * var(--hk-src-size, var(--hk-size, 32px)));
+  background-position: var(--hk-bgp-x, 0) var(--hk-bgp-y, 0);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Section navigator Elderbug sprite icon */
+[data-theme="hollowknight"] .hk-section-nav-elderbug {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+}
+
+[data-theme="hollowknight"] .hk-section-nav-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+/* ═══════════════════════════════════════════
+   YAKUZA THEME — Per-style visual layers
+   ═══════════════════════════════════════════ */
+
+@keyframes yakuza-beast-jitter {
+  0%, 100% { transform: translate(0, 0) skewX(0deg); }
+  25% { transform: translate(1px, -1px) skewX(0.5deg); }
+  50% { transform: translate(-1px, 1px) skewX(-0.5deg); }
+  75% { transform: translate(1px, 1px) skewX(0.3deg); }
+}
+
+@keyframes yakuza-beast-pulse {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes yakuza-rain-fall {
+  0% { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+@keyframes yakuza-speedline {
+  0% { transform: translateX(-100%); opacity: 0; }
+  50% { opacity: 0.2; }
+  100% { transform: translateX(200%); opacity: 0; }
+}
+
+@keyframes yakuza-particle-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
+}
+
+@keyframes yakuza-blood-drip {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0.6; }
+  70% { transform: scaleY(1); transform-origin: top; opacity: 0.4; }
+  100% { transform: scaleY(1.1); transform-origin: top; opacity: 0; }
+}
+
+@keyframes yakuza-hud-flash {
+  0% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ── Background layers ─────────────────────── */
+.yakuza-background {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.yakuza-bg-gradient {
+  position: absolute;
+  inset: 0;
+  transition: background 0.6s ease;
+}
+
+.yakuza-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.yakuza-rain-drop {
+  position: absolute;
+  top: -20px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(200,75,245,0.5), transparent);
+  animation: yakuza-rain-fall linear infinite;
+}
+
+.yakuza-speedlines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.yakuza-speedline {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,45,45,0.5), transparent);
+  animation: yakuza-speedline linear infinite;
+}
+
+.yakuza-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.yakuza-particle {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: #ffd700;
+  box-shadow: 0 0 4px rgba(255,215,0,0.8);
+  animation: yakuza-particle-rise linear infinite;
+}
+
+.yakuza-blood-drips {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.yakuza-blood-drip {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, rgba(139,0,0,0.8), rgba(139,0,0,0.2));
+  border-radius: 0 0 3px 3px;
+  animation: yakuza-blood-drip ease-out infinite;
+}
+
+.yakuza-cracks {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(45deg, transparent 48%, rgba(139,0,0,0.06) 49%, rgba(139,0,0,0.06) 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 48%, rgba(139,0,0,0.06) 49%, rgba(139,0,0,0.06) 51%, transparent 52%),
+    linear-gradient(90deg, transparent 48%, rgba(139,0,0,0.04) 49%, rgba(139,0,0,0.04) 51%, transparent 51%),
+    linear-gradient(0deg, transparent 48%, rgba(139,0,0,0.04) 49%, rgba(139,0,0,0.04) 51%, transparent 51%);
+  background-size: 80px 80px, 80px 80px, 60px 60px, 60px 60px;
+  animation: yakuza-beast-pulse 3s ease-in-out infinite;
+}
+
+.yakuza-vignette {
+  position: absolute;
+  inset: 0;
+  transition: background 0.6s ease;
+  pointer-events: none;
+}
+
+/* ── Hero kanji ─────────────────────────────── */
+.yakuza-hero {
+  position: relative;
+}
+
+.yakuza-hero-kanji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.yakuza-hero-kanji-text {
+  font-size: clamp(20rem, 50vw, 40rem);
+  font-weight: 900;
+  line-height: 1;
+  user-select: none;
+  transition: color 0.4s ease, opacity 0.4s ease;
+}
+
+.yakuza-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HUD ────────────────────────────────────── */
+.yakuza-hud {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.yakuza-hud-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+  user-select: none;
+}
+
+.yakuza-hud-kanji {
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.yakuza-hud-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.yakuza-hud-reading {
+  font-size: 0.6rem;
+  opacity: 0.4;
+  letter-spacing: 0.05em;
+}
+
+.yakuza-hud-resolve {
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.yakuza-hud-resolve-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.yakuza-hud-resolve-track {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.yakuza-hud-resolve-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease, background 0.3s ease;
+}
+
+.yakuza-hud-switcher {
+  display: flex;
+  gap: 4px;
+}
+
+.yakuza-hud-switch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.5);
+  color: rgba(255,255,255,0.5);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.yakuza-hud-switch-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.9);
+}
+
+.yakuza-hud-switch-btn.active {
+  border-color: currentColor;
+  color: #fff;
+}
+
+.yakuza-style-flash {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9500;
+  pointer-events: none;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: yakuza-hud-flash 0.5s ease forwards;
+  text-shadow: 0 0 30px currentColor, 0 0 60px currentColor;
+}
+
+.yakuza-style-switcher {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+}
+
+.yakuza-switch-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.6);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.yakuza-switch-pill:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
+}
+
+.yakuza-switch-active {
+  border-color: currentColor !important;
+  color: #fff !important;
+}
+
+.yakuza-switch-label {
+  font-weight: 600;
+}
+
+.yakuza-switch-kanji-sm {
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* ── Per-style body modifiers ───────────────── */
+body.yakuza-prowler {
+  --yakuza-accent: #c84bf5;
+  --yakuza-accent-rgb: 200,75,245;
+}
+
+body.yakuza-rush {
+  --yakuza-accent: #ff2d2d;
+  --yakuza-accent-rgb: 255,45,45;
+}
+
+body.yakuza-dragon {
+  --yakuza-accent: #ffd700;
+  --yakuza-accent-rgb: 255,215,0;
+}
+
+body.yakuza-beast {
+  --yakuza-accent: #8b0000;
+  --yakuza-accent-rgb: 139,0,0;
+}
+
+/* ── Per-style card/button/tag overrides ────── */
+body.yakuza-theme [data-theme="yakuza"] .card,
+body.yakuza-theme .card {
+  border-radius: var(--card-radius, 4px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.yakuza-prowler .card:hover {
+  transform: translateX(4px) translateY(-2px);
+  box-shadow: 0 0 20px rgba(200,75,245,0.3);
+}
+
+body.yakuza-rush .card:hover {
+  transform: translateX(6px) translateY(-2px);
+  box-shadow: 4px 0 0 rgba(255,45,45,0.5);
+}
+
+body.yakuza-dragon .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(255,215,0,0.3), 0 4px 20px rgba(0,0,0,0.5);
+}
+
+body.yakuza-beast .card:hover {
+  transform: translateX(3px) rotate(0.5deg);
+  box-shadow: 0 0 20px rgba(139,0,0,0.5);
+}
+
+body.yakuza-prowler a[href],
+body.yakuza-prowler button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn) {
+  transition: all 0.2s ease;
+}
+
+body.yakuza-rush a[href]:hover,
+body.yakuza-rush button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
+  transform: skewX(-1deg);
+  text-shadow: 0 0 8px rgba(255,45,45,0.6);
+}
+
+body.yakuza-dragon a[href]:hover,
+body.yakuza-dragon button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
+  box-shadow: 0 0 15px rgba(255,215,0,0.4);
+}
+
+body.yakuza-beast a[href]:hover,
+body.yakuza-beast button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
+  animation: yakuza-beast-pulse 0.5s ease;
+}
+
+/* ── Scrollbar per style ────────────────────── */
+body.yakuza-prowler ::-webkit-scrollbar-thumb {
+  background: rgba(200,75,245,0.4);
+  border-radius: 4px;
+}
+
+body.yakuza-rush ::-webkit-scrollbar-thumb {
+  background: rgba(255,45,45,0.5);
+  border-radius: 0;
+}
+
+body.yakuza-dragon ::-webkit-scrollbar-thumb {
+  background: rgba(255,215,0,0.4);
+  border-radius: 2px;
+}
+
+body.yakuza-beast ::-webkit-scrollbar-thumb {
+  background: rgba(139,0,0,0.6);
+  border-radius: 0;
+}

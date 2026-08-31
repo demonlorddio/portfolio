@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yakuza — Portfolio Theme Concept</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #c84bf5;
+    --secondary: #1a0a2e;
+    --accent: #ff2d75;
+    --bg: #0a0510;
+    --bg2: #150a20;
+    --text: #f0e6f6;
+    --text-dim: rgba(200,160,230,0.5);
+    --card-bg: rgba(20,10,40,0.85);
+    --card-border: rgba(200,75,245,0.3);
+    --glow: rgba(200,75,245,0.4);
+    --transition-speed: 0.6s;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    overflow-x: hidden;
+    transition: background var(--transition-speed) ease;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  #cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: width 0.15s, height 0.15s, border-color 0.3s, border-radius 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  body.beast #cursor {
+    border-radius: 2px;
+    width: 22px; height: 22px;
+    border-color: #ff0000;
+    box-shadow: 0 0 15px #ff0000, inset 0 0 8px rgba(255,0,0,0.4);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 70% 70%, 70% 100%, 50% 70%, 0% 70%);
+  }
+  body.dragon #cursor {
+    border-radius: 50%;
+    border-color: #ffd700;
+    box-shadow: 0 0 20px #ffd700;
+    width: 26px; height: 26px;
+  }
+  body.rush #cursor {
+    border-radius: 2px;
+    border-color: #ff2d2d;
+    box-shadow: 6px 0 0 rgba(255,45,45,0.5), -3px 0 0 rgba(255,45,45,0.3);
+    width: 30px; height: 12px;
+  }
+
+  /* ── Style Switcher ── */
+  .style-switcher {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 500;
+    display: flex;
+    gap: 4px;
+    background: rgba(0,0,0,0.85);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 6px;
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+  }
+  body.beast .style-switcher {
+    border-color: rgba(255,0,0,0.5);
+    box-shadow: 0 0 25px rgba(255,0,0,0.4);
+    border-radius: 0;
+  }
+
+  .style-btn {
+    padding: 10px 18px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    cursor: none;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .style-btn::before {
+    content: attr(data-jp);
+    position: absolute;
+    top: 2px; right: 6px;
+    font-size: 8px; opacity: 0.3;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .style-btn:hover { color: rgba(255,255,255,0.8); border-color: var(--primary); }
+  .style-btn.active {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 0 15px var(--glow);
+  }
+  body.beast .style-btn.active {
+    animation: beastBtnPulse 0.4s ease-in-out infinite;
+  }
+  @keyframes beastBtnPulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(255,0,0,0.5); }
+    50% { box-shadow: 0 0 35px rgba(255,0,0,0.9), 0 0 70px rgba(255,0,0,0.3); }
+  }
+  body.dragon .style-btn.active {
+    box-shadow: 0 0 20px rgba(255,215,0,0.4), inset 0 0 15px rgba(255,215,0,0.05);
+  }
+  .style-btn .key-hint { display: block; font-size: 8px; opacity: 0.4; margin-top: 2px; }
+
+  /* ── Style Transition ── */
+  .style-transition {
+    position: fixed; inset: 0;
+    z-index: 400; pointer-events: none; opacity: 0;
+  }
+  .style-transition.active { animation: styleFlash 0.5s ease-out forwards; }
+  @keyframes styleFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .flash { position: absolute; inset: 0; }
+  body.beast .flash { background: radial-gradient(circle, rgba(255,0,0,0.7), transparent 70%); }
+  body.dragon .flash { background: radial-gradient(circle, rgba(255,215,0,0.4), transparent 70%); }
+  body.rush .flash { background: linear-gradient(90deg, transparent, rgba(255,45,45,0.6), transparent); }
+
+  .style-transition-text {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 450;
+    font-family: 'Orbitron', monospace;
+    font-size: 60px; font-weight: 900;
+    letter-spacing: 0.2em;
+    color: var(--primary);
+    text-shadow: 0 0 60px var(--glow);
+    opacity: 0; pointer-events: none;
+  }
+  .style-transition-text.show { animation: styleTextFlash 0.8s ease-out forwards; }
+  @keyframes styleTextFlash {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); filter: blur(10px); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  }
+
+  /* ── HUD ── */
+  .hud {
+    position: fixed; top: 80px; left: 20px;
+    z-index: 200;
+    font-family: 'Orbitron', monospace;
+  }
+  .hud-style-name {
+    font-size: 28px; font-weight: 900;
+    color: var(--primary); text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 30px var(--glow);
+  }
+  .hud-style-jp {
+    font-size: 40px; opacity: 0.15;
+    position: absolute; top: -20px; left: 5px;
+    font-family: 'Noto Sans JP', sans-serif;
+    pointer-events: none;
+  }
+  .hud-resolve-bar { margin-top: 12px; width: 160px; }
+  .hud-resolve-label {
+    font-size: 8px; color: var(--text-dim);
+    letter-spacing: 0.2em; margin-bottom: 4px;
+  }
+  .hud-resolve-track {
+    width: 100%; height: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .hud-resolve-fill {
+    height: 100%; width: 30%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--glow);
+  }
+  body.beast .hud-resolve-fill {
+    background: linear-gradient(90deg, #ff0000, #ff6600);
+    animation: beastResolvePulse 0.3s infinite;
+  }
+  @keyframes beastResolvePulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.7; }
+  }
+
+  /* ── Background Effects ── */
+  .bg-layer {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: -1;
+    transition: opacity var(--transition-speed);
+  }
+  .bg-rain {
+    opacity: 0.3;
+    background: repeating-linear-gradient(180deg,
+      transparent, transparent 40px,
+      rgba(200,75,245,0.03) 40px, rgba(200,75,245,0.03) 41px
+    );
+  }
+  body.beast .bg-rain, body.dragon .bg-rain, body.rush .bg-rain { opacity: 0; }
+
+  /* Blood drips */
+  .blood-drips {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 120px; pointer-events: none; z-index: 90; opacity: 0;
+    transition: opacity 0.5s;
+  }
+  body.beast .blood-drips { opacity: 1; }
+  .blood-drip {
+    position: absolute; top: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #8b0000, #ff0000, transparent);
+    border-radius: 0 0 50% 50%;
+    animation: drip var(--drip-dur, 3s) ease-in infinite;
+    animation-delay: var(--drip-delay, 0s);
+  }
+  @keyframes drip {
+    0% { height: 0; opacity: 0.8; }
+    70% { height: var(--drip-len, 60px); opacity: 0.6; }
+    100% { height: var(--drip-len, 60px); opacity: 0; top: 120px; }
+  }
+
+  /* Dragon particles */
+  .dragon-particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.5s;
+  }
+  body.dragon .dragon-particles { opacity: 1; }
+  .dragon-particle {
+    position: absolute; width: 4px; height: 4px;
+    background: #ffd700; border-radius: 50%;
+    box-shadow: 0 0 6px #ffd700, 0 0 12px #ff8c00;
+    animation: floatParticle var(--dur, 4s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes floatParticle {
+    0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 1; } 90% { opacity: 1; }
+    50% { transform: translateY(-100px) translateX(30px); }
+  }
+
+  /* Speed lines */
+  .speed-lines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.3s;
+  }
+  body.rush .speed-lines { opacity: 1; }
+  .speed-line {
+    position: absolute; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,45,45,0.4), transparent);
+    animation: speedLine var(--dur, 0.8s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes speedLine {
+    0% { transform: translateX(-100%); opacity: 0; }
+    10% { opacity: 1; } 90% { opacity: 1; }
+    100% { transform: translateX(200vw); opacity: 0; }
+  }
+
+  /* Crack overlay */
+  .crack-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 85; opacity: 0; transition: opacity 0.3s;
+    background:
+      linear-gradient(45deg, transparent 48%, rgba(255,0,0,0.04) 49%, rgba(255,0,0,0.04) 51%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, rgba(255,0,0,0.03) 49%, rgba(255,0,0,0.03) 50%, transparent 51%),
+      linear-gradient(135deg, transparent 48%, rgba(255,0,0,0.03) 49%, rgba(255,0,0,0.03) 51%, transparent 52%),
+      linear-gradient(-135deg, transparent 48%, rgba(255,0,0,0.04) 49%, rgba(255,0,0,0.04) 51%, transparent 52%);
+  }
+  body.beast .crack-overlay { opacity: 1; }
+
+  /* ── Main Content ── */
+  .content {
+    max-width: 900px; margin: 0 auto;
+    padding: 80px 40px 120px;
+    position: relative; z-index: 10;
+  }
+  .content.beast-active {
+    cursor: grab;
+  }
+  .content.beast-active:active {
+    cursor: grabbing;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center; padding: 20px 0 20px; position: relative;
+  }
+  .hero-kanji {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 120px; font-weight: 900;
+    color: var(--primary); opacity: 0.08;
+    position: absolute; top: -30px; left: 50%;
+    transform: translateX(-50%); pointer-events: none;
+    transition: color 0.3s; letter-spacing: -0.05em;
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 42px; font-weight: 900;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 16px; position: relative; z-index: 1;
+  }
+  body.beast .hero-title {
+    text-shadow: 4px 4px 0 #8b0000, -2px -2px 0 rgba(255,0,0,0.3);
+    animation: beastTitle 0.12s linear infinite;
+  }
+  @keyframes beastTitle {
+    0%, 100% { transform: translate(0,0); }
+    25% { transform: translate(1px,-1px); }
+    50% { transform: translate(-1px,1px); }
+    75% { transform: translate(1px,0); }
+  }
+  .hero-subtitle {
+    font-size: 14px; color: var(--text-dim);
+    letter-spacing: 0.3em; text-transform: uppercase;
+  }
+  .hero-tagline {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px; color: var(--primary);
+    margin-top: 20px; opacity: 0.7;
+  }
+
+  /* ── Sections ── */
+  .section { margin-bottom: 80px; position: relative; }
+  .section-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+  }
+  .section-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 48px; font-weight: 900;
+    color: var(--primary); opacity: 0.2; line-height: 1;
+  }
+  body.beast .section-number { opacity: 0.5; text-shadow: 0 0 20px rgba(255,0,0,0.5); }
+  .section-label {
+    font-family: 'Orbitron', monospace; font-size: 10px;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--text-dim);
+    border-left: 2px solid var(--primary); padding-left: 12px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 28px;
+    position: relative; overflow: hidden;
+    transition: all var(--transition-speed) ease;
+  }
+  body.beast .card {
+    border-radius: 0;
+    border: 1px solid rgba(255,0,0,0.4);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.8);
+  }
+  body.dragon .card {
+    border-radius: 0;
+    border: 1px solid rgba(255,215,0,0.2);
+    box-shadow: 0 0 30px rgba(255,215,0,0.05), inset 0 0 30px rgba(255,215,0,0.02);
+  }
+  body.rush .card {
+    border-radius: 0;
+    border: 1px solid rgba(255,45,45,0.3);
+    box-shadow: 6px 0 0 var(--primary), 0 0 20px rgba(255,45,45,0.2);
+    transform: skewX(-2deg);
+  }
+  body.rush .card:hover {
+    transform: skewX(-2deg) translateX(8px);
+    box-shadow: 10px 0 0 var(--accent), 0 0 40px rgba(255,45,45,0.4);
+  }
+
+  body.prowler .card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 30px var(--glow), inset 0 0 30px rgba(200,75,245,0.03);
+    transform: translateY(-2px);
+  }
+  body.dragon .card:hover {
+    border-color: rgba(255,215,0,0.5);
+    box-shadow: 0 0 50px rgba(255,215,0,0.2), inset 0 0 40px rgba(255,215,0,0.05);
+    transform: translateY(-4px);
+  }
+
+  .card-title {
+    font-family: 'Orbitron', monospace; font-size: 16px;
+    font-weight: 700; color: var(--text); margin-bottom: 12px;
+  }
+  .card-text { font-size: 13px; color: var(--text-dim); line-height: 1.8; }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'Orbitron', monospace; font-size: 9px;
+    letter-spacing: 0.15em; padding: 4px 10px;
+    border: 1px solid var(--card-border); color: var(--primary);
+    margin-top: 12px; margin-right: 6px; transition: all 0.3s;
+  }
+  body.beast .card-tag { border-color: rgba(255,0,0,0.3); background: rgba(255,0,0,0.1); }
+  body.dragon .card-tag { border-color: rgba(255,215,0,0.2); color: #ffd700; }
+  body.rush .card-tag { border-color: rgba(255,45,45,0.3); background: rgba(255,45,45,0.08); }
+
+  .card::before, .card::after {
+    content: ''; position: absolute; width: 20px; height: 20px; transition: all 0.3s;
+  }
+  .card::before { top: -1px; left: -1px; border-top: 2px solid var(--primary); border-left: 2px solid var(--primary); }
+  .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--primary); border-right: 2px solid var(--primary); }
+  body.beast .card::before, body.beast .card::after { width: 30px; height: 30px; border-width: 3px; }
+  body.dragon .card::before, body.dragon .card::after { width: 30px; height: 30px; border-color: #ffd700; opacity: 0.5; }
+
+  /* ── Skills ── */
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px; margin-top: 20px;
+  }
+  .skill-item {
+    padding: 12px; border: 1px solid var(--card-border);
+    text-align: center;
+    font-family: 'Orbitron', monospace; font-size: 10px;
+    letter-spacing: 0.1em; color: var(--primary);
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  body.beast .skill-item {
+    border-color: rgba(255,0,0,0.3);
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.8);
+  }
+  body.dragon .skill-item { border-color: rgba(255,215,0,0.2); color: #ffd700; }
+  body.rush .skill-item {
+    border-color: rgba(255,45,45,0.3);
+    transform: skewX(-5deg); text-align: left; padding-left: 16px;
+  }
+  .skill-item:hover { background: var(--glow); transform: scale(1.05); }
+  body.rush .skill-item:hover { transform: skewX(-5deg) translateX(6px); box-shadow: -4px 0 0 var(--accent); }
+  .skill-jp { display: block; font-size: 8px; opacity: 0.4; margin-top: 4px; font-family: 'Noto Sans JP', sans-serif; }
+
+  /* ── Projects ── */
+  .project-item {
+    display: flex; align-items: center; gap: 20px;
+    padding: 20px; border: 1px solid var(--card-border);
+    margin-bottom: 12px; transition: all 0.3s; position: relative;
+  }
+  body.beast .project-item { border-color: rgba(255,0,0,0.2); box-shadow: 3px 3px 0 rgba(0,0,0,0.8); }
+  body.dragon .project-item { border-color: rgba(255,215,0,0.15); }
+  body.rush .project-item { border-color: rgba(255,45,45,0.25); transform: skewX(-3deg); }
+  body.rush .project-item:hover { transform: skewX(-3deg) translateX(10px); }
+  .project-item:hover { border-color: var(--primary); background: rgba(255,255,255,0.02); }
+  body.beast .project-item:hover { border-color: #ff0000; box-shadow: 5px 5px 0 rgba(0,0,0,0.9); transform: scale(1.02); }
+  .project-num {
+    font-family: 'Orbitron', monospace; font-size: 28px;
+    font-weight: 900; color: var(--primary); opacity: 0.3; min-width: 50px;
+  }
+  body.beast .project-num { opacity: 0.6; text-shadow: 0 0 10px rgba(255,0,0,0.5); }
+  .project-info { flex: 1; }
+  .project-name { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .project-desc { font-size: 11px; color: var(--text-dim); line-height: 1.6; }
+  .project-status {
+    font-family: 'Orbitron', monospace; font-size: 8px;
+    letter-spacing: 0.15em; padding: 4px 10px;
+    border: 1px solid; transition: all 0.3s;
+  }
+  .status-live { color: #4ade80; border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.05); }
+  .status-dev { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.05); }
+  body.beast .status-live { color: #ff4444; border-color: rgba(255,68,68,0.4); background: rgba(255,0,0,0.1); }
+  body.beast .status-dev { color: #ff8800; border-color: rgba(255,136,0,0.4); background: rgba(255,68,0,0.1); }
+
+  /* ── Contact ── */
+  .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .contact-link {
+    font-family: 'Orbitron', monospace; font-size: 11px;
+    letter-spacing: 0.1em; padding: 12px 20px;
+    border: 1px solid var(--card-border); color: var(--primary);
+    text-decoration: none; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  body.beast .contact-link { border-color: rgba(255,0,0,0.3); box-shadow: 3px 3px 0 rgba(0,0,0,0.8); }
+  body.dragon .contact-link { border-color: rgba(255,215,0,0.2); color: #ffd700; }
+  body.rush .contact-link { border-color: rgba(255,45,45,0.3); transform: skewX(-5deg); }
+  body.rush .contact-link:hover { transform: skewX(-5deg) translateX(8px); box-shadow: -4px 0 0 var(--accent); }
+  .contact-link:hover { background: var(--glow); transform: translateY(-2px); }
+  body.beast .contact-link:hover { border-color: #ff0000; box-shadow: 5px 5px 0 rgba(0,0,0,0.9); transform: scale(1.05); }
+  body.dragon .contact-link:hover { border-color: #ffd700; box-shadow: 0 0 30px rgba(255,215,0,0.3); transform: translateY(-3px); }
+
+  /* ── Quote & Bottom ── */
+  .style-quote {
+    text-align: center; font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px; color: var(--primary); opacity: 0.6;
+    margin: 40px 0; padding: 20px;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border); transition: all 0.3s;
+  }
+  body.beast .style-quote { font-weight: 900; opacity: 0.8; letter-spacing: 0.1em; }
+  .bottom-info {
+    text-align: center; padding: 40px 0;
+    font-size: 9px; color: var(--text-dim);
+    letter-spacing: 0.2em; font-family: 'Orbitron', monospace;
+  }
+
+  /* ── Scroll Indicator ── */
+  .scroll-indicator {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%); z-index: 200;
+    text-align: center; animation: scrollBounce 2s ease-in-out infinite;
+  }
+  .scroll-indicator span {
+    font-family: 'Orbitron', monospace; font-size: 8px;
+    color: var(--text-dim); letter-spacing: 0.3em; display: block; margin-bottom: 8px;
+  }
+  .scroll-arrow { font-size: 16px; color: var(--primary); }
+  @keyframes scrollBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+  /* ── Beast Physics Styles ── */
+  .physics-body {
+    position: relative !important;
+    transition: none !important;
+  }
+
+  .dragging {
+    z-index: 1000 !important;
+    cursor: grabbing !important;
+    filter: brightness(1.3);
+  }
+
+  .physics-object {
+    position: absolute;
+    will-change: transform;
+    transition: none;
+  }
+
+  /* ── Fragment pieces ── */
+  .fragment {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* ── Regeneration glow ── */
+  @keyframes regenerate {
+    0% { filter: brightness(3) blur(4px); opacity: 0; }
+    30% { filter: brightness(2) blur(2px); opacity: 0.7; }
+    100% { filter: brightness(1) blur(0); opacity: 1; }
+  }
+  .regenerating {
+    animation: regenerate 0.8s ease-out forwards;
+  }
+
+  /* ── Screen shake container ── */
+  body.beast.screen-shake .content {
+    animation: screenShake 0.12s ease-out;
+  }
+  @keyframes screenShake {
+    0% { transform: translate(0,0) rotate(0); }
+    20% { transform: translate(3px, -2px) rotate(0.5deg); }
+    40% { transform: translate(-3px, 2px) rotate(-0.5deg); }
+    60% { transform: translate(2px, 3px) rotate(0.3deg); }
+    80% { transform: translate(-2px, -1px) rotate(-0.3deg); }
+    100% { transform: translate(0,0) rotate(0); }
+  }
+
+  /* ── Dragon mode entrance ── */
+  body.dragon .card { animation: dragonEntrance 0.8s ease-out both; }
+  body.dragon .card:nth-child(2) { animation-delay: 0.1s; }
+  body.dragon .card:nth-child(3) { animation-delay: 0.2s; }
+  @keyframes dragonEntrance {
+    0% { opacity: 0; transform: scale(0.8) translateY(30px); filter: blur(5px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  }
+
+  /* ── Prowler mode — fade from darkness ── */
+  body.prowler .section { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  body.prowler .section.visible { opacity: 1; transform: translateY(0); }
+  /* Show sections immediately in non-prowler modes */
+  body:not(.prowler) .section { opacity: 1; transform: none; }
+  body.prowler .card { background: rgba(10,5,20,0.95); }
+
+  /* ── Rush mode — slide in ── */
+  body.rush .section { opacity: 0; transform: translateX(-60px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  body.rush .section.visible { opacity: 1; transform: translateX(0); }
+  body.rush .card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  body.rush .skill-item { transition: transform 0.1s ease; }
+</style>
+</head>
+<body class="prowler">
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Style Switcher -->
+<div class="style-switcher">
+  <button class="style-btn active" data-style="prowler" data-jp="潜">🐺 PROWLER<span class="key-hint">[P]</span></button>
+  <button class="style-btn" data-style="rush" data-jp="速">⚡ RUSH<span class="key-hint">[R]</span></button>
+  <button class="style-btn" data-style="dragon" data-jp="龍">🐉 DRAGON<span class="key-hint">[D]</span></button>
+  <button class="style-btn" data-style="beast" data-jp="獣">🐻 BEAST<span class="key-hint">[B]</span></button>
+</div>
+
+<!-- Style Transition -->
+<div class="style-transition" id="styleTransition"><div class="flash"></div></div>
+<div class="style-transition-text" id="styleText"></div>
+
+<!-- Background Effects -->
+<div class="bg-layer bg-rain"></div>
+<div class="blood-drips" id="bloodDrips"></div>
+<div class="dragon-particles" id="dragonParticles"></div>
+<div class="speed-lines" id="speedLines"></div>
+<div class="crack-overlay"></div>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="hud-style-name" id="hudStyleName">PROWLER</div>
+  <div class="hud-style-jp" id="hudStyleJp">潜</div>
+  <div class="hud-resolve-bar">
+    <div class="hud-resolve-label">RESOLVE</div>
+    <div class="hud-resolve-track"><div class="hud-resolve-fill" id="resolveFill"></div></div>
+  </div>
+</div>
+
+<!-- Beast Physics Container (invisible overlay for physics world) -->
+<div id="physicsWorld" style="position:fixed;inset:0;z-index:50;pointer-events:none;"></div>
+
+<!-- Main Content -->
+<div class="content" id="content">
+
+  <!-- Hero -->
+  <div class="hero" id="heroSection">
+    <div class="hero-kanji" id="heroKanji">龍</div>
+    <h1 class="hero-title" id="heroTitle">Yakuza Portfolio</h1>
+    <p class="hero-subtitle" id="heroSubtitle">Choose Your Fighting Style</p>
+    <p class="hero-tagline" id="heroTagline">「 静かに、しかし確実に 」 — Quietly, but certainly</p>
+  </div>
+
+  <!-- About -->
+  <div class="section" data-section="about">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <span class="section-label">About</span>
+    </div>
+    <div class="card" data-physics="true">
+      <div class="card-title" id="aboutTitle">The Traveler</div>
+      <div class="card-text" id="aboutText">
+        Every developer has a fighting style. Some are precise and calculated — striking only when the moment is right.
+        Others are aggressive, overwhelming opponents with sheer force of will.
+        <br><br>
+        I'm still finding mine. But every line of code I write is a move in the kata I'm building.
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills -->
+  <div class="section" data-section="skills">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <span class="section-label">Skills</span>
+    </div>
+    <div class="card" data-physics="true">
+      <div class="card-title" id="skillsTitle">Combat Arts</div>
+      <div class="skills-grid" id="skillsGrid">
+        <div class="skill-item" data-physics="true">React<span class="skill-jp">リアク</span></div>
+        <div class="skill-item" data-physics="true">TypeScript<span class="skill-jp">タイプ</span></div>
+        <div class="skill-item" data-physics="true">Next.js<span class="skill-jp">ナット</span></div>
+        <div class="skill-item" data-physics="true">Node.js<span class="skill-jp">ノード</span></div>
+        <div class="skill-item" data-physics="true">PostgreSQL<span class="skill-jp">ポスト</span></div>
+        <div class="skill-item" data-physics="true">Docker<span class="skill-jp">docker</span></div>
+        <div class="skill-item" data-physics="true">AWS<span class="skill-jp">あわす</span></div>
+        <div class="skill-item" data-physics="true">GraphQL<span class="skill-jp">graphql</span></div>
+        <div class="skill-item" data-physics="true">Tailwind<span class="skill-jp">ていわる</span></div>
+        <div class="skill-item" data-physics="true">Figma<span class="skill-jp">ふぃぐま</span></div>
+        <div class="skill-item" data-physics="true">Git<span class="skill-jp">ぎっと</span></div>
+        <div class="skill-item" data-physics="true">Linux<span class="skill-jp">りなっくす</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <div class="section" data-section="projects">
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <span class="section-label">Projects</span>
+    </div>
+    <div class="project-item" data-physics="true">
+      <span class="project-num">01</span>
+      <div class="project-info">
+        <div class="project-name">Portfolio v2</div>
+        <div class="project-desc">Multi-theme engine with custom cursors, sprite animations, and dynamic theming</div>
+      </div>
+      <span class="project-status status-live">LIVE</span>
+    </div>
+    <div class="project-item" data-physics="true">
+      <span class="project-num">02</span>
+      <div class="project-info">
+        <div class="project-name">AI Agent Framework</div>
+        <div class="project-desc">Multi-agent orchestration with durable sessions, tool calling, and eval pipelines</div>
+      </div>
+      <span class="project-status status-dev">IN DEV</span>
+    </div>
+    <div class="project-item" data-physics="true">
+      <span class="project-num">03</span>
+      <div class="project-info">
+        <div class="project-name">Full-Stack Dashboard</div>
+        <div class="project-desc">Real-time data visualization with WebSocket streams and complex state management</div>
+      </div>
+      <span class="project-status status-live">LIVE</span>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="section" data-section="contact">
+    <div class="section-header">
+      <span class="section-number">04</span>
+      <span class="section-label">Contact</span>
+    </div>
+    <div class="card" data-physics="true">
+      <div class="card-title" id="contactTitle">Make Your Move</div>
+      <div class="card-text" id="contactText">
+        The fight is never over. New opponents always appear. Reach out — let's see what we can build together.
+      </div>
+      <div class="contact-links">
+        <a href="#" class="contact-link" data-physics="true">EMAIL</a>
+        <a href="#" class="contact-link" data-physics="true">GITHUB</a>
+        <a href="#" class="contact-link" data-physics="true">LINKEDIN</a>
+        <a href="#" class="contact-link" data-physics="true">TWITTER</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="style-quote" id="styleQuote">
+    「 静かに、しかし確実に 」 — Quietly, but certainly
+  </div>
+
+  <div class="bottom-info">
+    YAKUZA PORTFOLIO v2.0 — [B] FOR GRAVITY MODE · DRAG &amp; THROW EVERYTHING
+  </div>
+</div>
+
+<!-- Scroll Indicator -->
+<div class="scroll-indicator" id="scrollHint">
+  <span>SCROLL TO FIGHT</span>
+  <div class="scroll-arrow">▼</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  YAKUZA PORTFOLIO — BEAST GRAVITY MODE
+//  Inspired by Google Gravity (elgoog.im/gravity)
+// ═══════════════════════════════════════════════════════════
+
+// ── Style Data ──
+const STYLES = {
+  prowler:  { name:'PROWLER', jp:'潜', kanji:'影',
+    quote:'「 静かに、しかし確実に 」 — Quietly, but certainly',
+    aboutTitle:'The Shadow', aboutText:'I move through the digital underground. Every line of code is a step in the darkness — silent, calculated, inevitable.',
+    skillsTitle:'Stealth Arts', contactTitle:'Disappear', contactText:'The best operatives leave no trace. But if you know where to look...' },
+  rush:     { name:'RUSH',    jp:'速', kanji:'雷',
+    quote:'「 速く、強く、鋭く 」 — Fast, strong, sharp',
+    aboutTitle:'The Blitz', aboutText:"Speed is everything. I don't wait for opportunities — I crash through them. Every sprint, every deploy, every push is a strike at full speed.",
+    skillsTitle:'Attack Forms', contactTitle:'Strike Now', contactText:"Don't hesitate. The window is open. Move." },
+  dragon:   { name:'DRAGON',  jp:'龍', kanji:'龍',
+    quote:'「 龍は天を昇る 」 — The dragon ascends to the heavens',
+    aboutTitle:'The Dragon King', aboutText:'Dragons don\'t chase — they command. Every project is a kingdom. Every system is a territory. I build empires, not features.',
+    skillsTitle:'Dragon Arts', contactTitle:'Bow Before the Dragon', contactText:'The dragon does not beg for alliances. But those worthy of audience will find the door open.' },
+  beast:    { name:'BEAST',   jp:'獣', kanji:'獣',
+    quote:'「 獣は狩るために生きる 」 — The beast lives to hunt',
+    aboutTitle:'THE BEAST', aboutText:'NO MORE FILTERS. NO MORE PATIENCE. I GRAB THE CODE WITH MY TEETH AND TEAR IT APART UNTIL IT BLOODS. EVERY BUG IS PREY. EVERY DEPLOY IS A KILL.',
+    skillsTitle:'FERAL COMBAT', contactTitle:'SCREAM', contactText:'SCREAM AT ME. BREAK THINGS. DESTROY THE OLD CODE AND BUILD SOMETHING BLOODIER.' }
+};
+
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursor-dot');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX - 10 + 'px';
+  cursor.style.top  = e.clientY - 10 + 'px';
+  cursorDot.style.left = e.clientX - 3 + 'px';
+  cursorDot.style.top  = e.clientY - 3 + 'px';
+});
+
+// ── Background Effects ──
+const bloodDripsEl = document.getElementById('bloodDrips');
+for (let i = 0; i < 15; i++) {
+  const d = document.createElement('div');
+  d.className = 'blood-drip';
+  d.style.left = (5 + Math.random() * 90) + '%';
+  d.style.setProperty('--drip-dur', (2 + Math.random() * 4) + 's');
+  d.style.setProperty('--drip-delay', (Math.random() * 5) + 's');
+  d.style.setProperty('--drip-len', (30 + Math.random() * 100) + 'px');
+  bloodDripsEl.appendChild(d);
+}
+const dragonParticlesEl = document.getElementById('dragonParticles');
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'dragon-particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.top  = (30 + Math.random() * 70) + '%';
+  p.style.setProperty('--dur', (3 + Math.random() * 5) + 's');
+  p.style.setProperty('--delay', (Math.random() * 5) + 's');
+  dragonParticlesEl.appendChild(p);
+}
+const speedLinesEl = document.getElementById('speed-lines');
+for (let i = 0; i < 18; i++) {
+  const l = document.createElement('div');
+  l.className = 'speed-line';
+  l.style.top = (Math.random() * 100) + '%';
+  l.style.width = (100 + Math.random() * 300) + 'px';
+  l.style.setProperty('--dur', (0.4 + Math.random() * 0.6) + 's');
+  l.style.setProperty('--delay', (Math.random() * 2) + 's');
+  speedLinesEl.appendChild(l);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PHYSICS ENGINE — Google Gravity Style
+// ═══════════════════════════════════════════════════════════
+class PhysicsEngine {
+  constructor() {
+    this.gravity = 1200;       // px/s²
+    this.bounce  = 0.45;       // energy retained on bounce
+    this.friction = 0.98;      // horizontal friction
+    this.floorFriction = 0.92; // friction when on ground
+    this.objects = [];         // physics bodies
+    this.fragments = [];       // shatter fragments
+    this.regenerators = [];    // scheduled regenerations
+    this.running = false;
+    this.lastTime = 0;
+    this.viewportW = window.innerWidth;
+    this.viewportH = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      this.viewportW = window.innerWidth;
+      this.viewportH = window.innerHeight;
+    });
+  }
+
+  // Get the stored "home" position for an element
+  getHomePos(el) {
+    if (!el.__homePos) {
+      const rect = el.getBoundingClientRect();
+      el.__homePos = {
+        x: rect.left,
+        y: rect.top,
+        w: rect.width,
+        h: rect.height,
+        // store the scroll offset so we can reposition on regen
+        scrollY: window.scrollY
+      };
+    }
+    return el.__homePos;
+  }
+
+  // Activate an element for physics
+  activate(el) {
+    if (el.__physicsActive) return;
+    el.__physicsActive = true;
+
+    const home = this.getHomePos(el);
+    const body = {
+      el: el,
+      x: home.x,
+      y: home.y,
+      vx: 0,
+      vy: 0,
+      rotation: 0,
+      vRot: 0,
+      w: home.w,
+      h: home.h,
+      mass: (home.w * home.h) / 10000, // larger = heavier
+      onGround: false,
+      resting: false,
+      home: home
+    };
+
+    // Switch to absolute positioning in the physics world
+    el.style.position = 'fixed';
+    el.style.left = home.x + 'px';
+    el.style.top  = home.y + 'px';
+    el.style.margin = '0';
+    el.style.zIndex = '100';
+    el.classList.add('physics-object');
+
+    // Make draggable
+    this.makeDraggable(el, body);
+
+    // Listen for hard impacts → shatter
+    el.addEventListener('mousedown', () => {
+      if (body.resting && Math.abs(body.vy) > 200) {
+        this.shatter(el, body);
+      }
+    });
+
+    this.objects.push(body);
+  }
+
+  // Make element draggable with fling
+  makeDraggable(el, body) {
+    let isDragging = false;
+    let dragStartX, dragStartY;
+    let lastMouseX, lastMouseY;
+    let lastMoveTime = 0;
+
+    el.addEventListener('mousedown', e => {
+      if (!document.body.classList.contains('beast')) return;
+      isDragging = true;
+      body.resting = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      lastMoveTime = performance.now();
+      el.classList.add('dragging');
+      el.style.zIndex = '1000';
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      const now = performance.now();
+      const dt = Math.max(now - lastMoveTime, 16); // cap at ~60fps
+      lastMoveTime = now;
+
+      body.x = e.clientX - body.w / 2;
+      body.y = e.clientY - body.h / 2;
+      body.vx = dx / (dt / 1000);
+      body.vy = dy / (dt / 1000);
+      body.rotation = 0;
+      body.vRot = 0;
+
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      el.classList.remove('dragging');
+      el.style.zIndex = '100';
+
+      // Apply the fling velocity (clamped)
+      const maxVel = 2000;
+      body.vx = Math.max(-maxVel, Math.min(maxVel, body.vx));
+      body.vy = Math.max(-maxVel, Math.min(maxVel, body.vy));
+
+      // Add spin based on horizontal velocity
+      body.vRot = body.vx * 0.5;
+    });
+  }
+
+  // Shatter element into fragments
+  shatter(el, body) {
+    const home = body.home;
+    const numFragments = 6 + Math.floor(Math.random() * 6);
+    const rect = el.getBoundingClientRect();
+
+    // Hide original
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+
+    // Create fragments
+    for (let i = 0; i < numFragments; i++) {
+      const frag = document.createElement('div');
+      frag.className = 'fragment';
+      frag.style.position = 'fixed';
+      frag.style.left = (rect.left + Math.random() * rect.width) + 'px';
+      frag.style.top  = (rect.top  + Math.random() * rect.height) + 'px';
+      frag.style.width  = (10 + Math.random() * 30) + 'px';
+      frag.style.height = (10 + Math.random() * 30) + 'px';
+      frag.style.background = `rgba(255, ${Math.floor(Math.random()*50)}, ${Math.floor(Math.random()*50)}, ${0.5 + Math.random()*0.5})`;
+      frag.style.border = '1px solid rgba(255,0,0,0.5)';
+      frag.style.boxShadow = '0 0 8px rgba(255,0,0,0.6)';
+      document.body.appendChild(frag);
+
+      this.fragments.push({
+        el: frag,
+        x: parseFloat(frag.style.left),
+        y: parseFloat(frag.style.top),
+        vx: (Math.random() - 0.5) * 800,
+        vy: (Math.random() - 0.8) * 600,
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 600,
+        w: parseFloat(frag.style.width),
+        h: parseFloat(frag.style.height),
+        life: 1.0
+      });
+    }
+
+    // Schedule regeneration
+    const regenDelay = 1500 + Math.random() * 1500;
+    this.regenerate(el, body, regenDelay);
+  }
+
+  // Regenerate element back to home position
+  regenerate(el, body, delay) {
+    setTimeout(() => {
+      if (!document.body.classList.contains('beast')) return;
+
+      const home = this.getHomePos(el);
+      el.style.transition = 'none';
+
+      // Add regeneration flash
+      el.classList.add('regenerating');
+
+      // Snap back
+      el.style.left = home.x + 'px';
+      el.style.top  = home.y + 'px';
+      el.style.transform = 'scale(0.3) rotate(15deg)';
+      el.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        el.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease';
+        el.style.transform = 'scale(1) rotate(0deg)';
+        el.style.opacity = '1';
+
+        setTimeout(() => {
+          el.classList.remove('regenerating');
+          el.style.transition = 'none';
+          el.style.transform = '';
+          el.style.opacity = '';
+        }, 700);
+      });
+
+      // Reset physics body
+      body.x = home.x;
+      body.y = home.y;
+      body.vx = 0;
+      body.vy = 0;
+      body.rotation = 0;
+      body.vRot = 0;
+      body.resting = false;
+      body.onGround = false;
+      body.home = home;
+
+    }, delay);
+  }
+
+  // Update physics for all objects
+  update(dt) {
+    for (const body of this.objects) {
+      if (body.resting) continue;
+
+      // Apply gravity
+      body.vy += this.gravity * dt;
+
+      // Apply friction
+      if (body.onGround) {
+        body.vx *= this.floorFriction;
+      } else {
+        body.vx *= this.friction;
+      }
+      body.vRot *= 0.99;
+
+      // Update position
+      body.x += body.vx * dt;
+      body.y += body.vy * dt;
+      body.rotation += body.vRot * dt;
+
+      // Floor collision
+      const floor = this.viewportH - body.h;
+      if (body.y > floor) {
+        body.y = floor;
+        const impactVel = Math.abs(body.vy);
+        body.vy *= -this.bounce;
+        body.vx *= this.floorFriction;
+        body.vRot *= 0.7;
+        body.onGround = true;
+
+        // Stop if slow enough
+        if (impactVel < 30) {
+          body.vy = 0;
+          body.vx = 0;
+          body.vRot = 0;
+          body.resting = true;
+        }
+
+        // Screen shake on hard impact
+        if (impactVel > 300) {
+          triggerScreenShake();
+        }
+      } else {
+        body.onGround = false;
+      }
+
+      // Wall collisions
+      if (body.x < 0) {
+        body.x = 0;
+        body.vx *= -this.bounce;
+        body.vRot = -body.vRot * 0.5;
+      }
+      if (body.x + body.w > this.viewportW) {
+        body.x = this.viewportW - body.w;
+        body.vx *= -this.bounce;
+        body.vRot = -body.vRot * 0.5;
+      }
+
+      // Apply transform
+      body.el.style.transform = `translate(${body.x - body.home.x}px, ${body.y - body.home.y}px) rotate(${body.rotation}deg)`;
+    }
+
+    // Update fragments
+    for (let i = this.fragments.length - 1; i >= 0; i--) {
+      const f = this.fragments[i];
+      f.vy += this.gravity * 0.8 * dt;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.rotation += f.vRot * dt;
+      f.life -= dt * 0.5;
+
+      if (f.y > this.viewportH - f.h) {
+        f.y = this.viewportH - f.h;
+        f.vy *= -this.bounce * 0.5;
+        f.vx *= this.floorFriction;
+      }
+      if (f.x < 0) { f.x = 0; f.vx *= -0.5; }
+      if (f.x + f.w > this.viewportW) { f.x = this.viewportW - f.w; f.vx *= -0.5; }
+
+      f.el.style.transform = `translate(${f.x}px, ${f.y}px) rotate(${f.rotation}deg)`;
+      f.el.style.opacity = Math.max(0, f.life);
+
+      if (f.life <= 0) {
+        f.el.remove();
+        this.fragments.splice(i, 1);
+      }
+    }
+  }
+
+  // Stop physics (deactivate all)
+  deactivateAll() {
+    for (const body of this.objects) {
+      body.el.style.position = '';
+      body.el.style.left = '';
+      body.el.style.top  = '';
+      body.el.style.margin = '';
+      body.el.style.zIndex = '';
+      body.el.style.transform = '';
+      body.el.classList.remove('physics-object', 'dragging');
+      body.__physicsActive = false;
+      delete body.__homePos;
+    }
+    this.objects = [];
+
+    // Remove fragments
+    for (const f of this.fragments) {
+      f.el.remove();
+    }
+    this.fragments = [];
+
+    // Cancel pending regenerations
+    this.regenerators.forEach(t => clearTimeout(t));
+    this.regenerators = [];
+  }
+}
+
+// ── Screen Shake ──
+let shakeTimeout;
+function triggerScreenShake() {
+  document.body.classList.add('screen-shake');
+  clearTimeout(shakeTimeout);
+  shakeTimeout = setTimeout(() => document.body.classList.remove('screen-shake'), 150);
+}
+
+// ── Init Physics ──
+const physics = new PhysicsEngine();
+
+// ═══════════════════════════════════════════════════════════
+//  STYLE SWITCHING
+// ═══════════════════════════════════════════════════════════
+let currentStyle = 'prowler';
+
+function switchStyle(styleName) {
+  const style = STYLES[styleName];
+  if (!style) return;
+
+  const body = document.body;
+  body.className = body.className.replace(/beast|prowler|rush|dragon/g, '').trim() + ' ' + styleName;
+
+  // Flash transition
+  const transition = document.getElementById('styleTransition');
+  transition.classList.remove('active');
+  void transition.offsetWidth;
+  transition.classList.add('active');
+
+  // Style name flash
+  const styleText = document.getElementById('styleText');
+  styleText.textContent = style.name;
+  styleText.classList.remove('show');
+  void styleText.offsetWidth;
+  styleText.classList.add('show');
+
+  // HUD
+  document.getElementById('hudStyleName').textContent = style.name;
+  document.getElementById('hudStyleJp').textContent = style.jp;
+
+  // Content
+  document.getElementById('heroKanji').textContent = style.kanji;
+  document.getElementById('heroTitle').textContent = styleName === 'beast' ? 'YAKUZA PORTFOLIO' : 'Yakuza Portfolio';
+  document.getElementById('heroSubtitle').textContent = styleName === 'beast' ? 'CHOOSE YOUR FIGHTING STYLE' : 'Choose Your Fighting Style';
+  document.getElementById('heroTagline').textContent = style.quote;
+  document.getElementById('aboutTitle').textContent = style.aboutTitle;
+  document.getElementById('aboutText').textContent = style.aboutText;
+  document.getElementById('skillsTitle').textContent = style.skillsTitle;
+  document.getElementById('contactTitle').textContent = style.contactTitle;
+  document.getElementById('contactText').textContent = style.contactText;
+  document.getElementById('styleQuote').textContent = style.quote;
+
+  // Active button
+  document.querySelectorAll('.style-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.style === styleName);
+  });
+
+  // Resolve bar
+  const resolveFill = document.getElementById('resolveFill');
+  const resolvePct = { prowler: '30', rush: '75', dragon: '60', beast: '90' };
+  resolveFill.style.width = resolvePct[styleName] + '%';
+
+  // ── Beast mode: activate physics ──
+  if (styleName === 'beast') {
+    activatePhysics();
+  } else {
+    deactivatePhysics();
+  }
+
+  // Show all sections immediately when leaving Prowler
+  if (styleName !== 'prowler') {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('visible'));
+  }
+
+  currentStyle = styleName;
+}
+
+function activatePhysics() {
+  // Remove old home positions to recalculate
+  document.querySelectorAll('[data-physics="true"]').forEach(el => {
+    delete el.__homePos;
+    physics.activate(el);
+  });
+
+  document.getElementById('content').classList.add('beast-active');
+  triggerScreenShake();
+}
+
+function deactivatePhysics() {
+  physics.deactivateAll();
+  document.getElementById('content').classList.remove('beast-active');
+}
+
+// ── Keyboard Shortcuts ──
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (key === 'p') switchStyle('prowler');
+  else if (key === 'r') switchStyle('rush');
+  else if (key === 'd') switchStyle('dragon');
+  else if (key === 'b') switchStyle('beast');
+});
+
+document.querySelectorAll('.style-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchStyle(btn.dataset.style));
+});
+
+// ── Scroll Reveal ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+// Show sections immediately on load for non-prowler styles
+function applyInitialVisibility() {
+  document.querySelectorAll('.section').forEach(s => {
+    if (!document.body.classList.contains('prowler')) {
+      s.classList.add('visible');
+    }
+  });
+}
+applyInitialVisibility();
+
+// Make sections visible on load for non-Prowler styles (Prowler waits for scroll-reveal)
+function applyInitialVisibility() {
+  document.querySelectorAll('.section').forEach(s => {
+    if (!document.body.classList.contains('prowler')) {
+      s.classList.add('visible');
+    }
+  });
+}
+applyInitialVisibility();
+
+// ── Hide scroll hint ──
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollHint').style.opacity = window.scrollY > 100 ? '0' : '1';
+});
+
+// ═══════════════════════════════════════════════════════════
+//  MAIN LOOP
+// ═══════════════════════════════════════════════════════════
+let lastTimestamp = 0;
+function gameLoop(timestamp) {
+  const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05); // cap at 50ms
+  lastTimestamp = timestamp;
+
+  if (currentStyle === 'beast') {
+    physics.update(dt);
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+requestAnimationFrame(gameLoop);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getting Over It — Portfolio Concept v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #050810;
+    font-family: 'Press Start 2P', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Hammer Cursor ── */
+  #hammer-cursor {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 28px;
+    transform: translate(-10%, -90%);
+    filter: drop-shadow(0 0 6px rgba(200,117,51,0.9));
+    transition: transform 0.05s linear;
+  }
+  #hammer-cursor.striking {
+    animation: hammerSwing 0.25s ease-out;
+  }
+  @keyframes hammerSwing {
+    0%   { transform: translate(-10%, -90%) rotate(0deg); }
+    40%  { transform: translate(-10%, -90%) rotate(-55deg); }
+    70%  { transform: translate(-10%, -90%) rotate(8deg); }
+    100% { transform: translate(-10%, -90%) rotate(0deg); }
+  }
+
+  /* ── Flashlight ── */
+  #flashlight {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,220,140,0.04) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 50;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+
+  /* ── Sky ── */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(180deg,
+      #030508 0%,
+      #060b14 15%,
+      #0a1220 30%,
+      #0f1828 50%,
+      #141e30 70%,
+      #1a2540 100%
+    );
+  }
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min-o, 0.2); }
+    50% { opacity: 1; }
+  }
+
+  /* ── Vignette ── */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.75) 100%);
+    pointer-events: none;
+    z-index: 80;
+  }
+
+  /* ── HUD ── */
+  .hud {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    background: rgba(4,4,8,0.9);
+    border: 1px solid rgba(138,180,212,0.15);
+    padding: 8px 18px;
+    border-radius: 2px;
+  }
+  .hud-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .hud-label { font-size: 6px; color: rgba(138,180,212,0.4); letter-spacing: 0.15em; }
+  .hud-value { font-size: 10px; color: #8ab4f8; }
+  .hud-value.success { color: #a8d88a; }
+
+  /* ── Height Bar ── */
+  .height-bar {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 340px;
+    background: rgba(12,12,20,0.85);
+    border: 1px solid rgba(138,180,212,0.15);
+    border-radius: 3px;
+    z-index: 200;
+  }
+  .height-fill {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, #c87533, #e8632a);
+    border-radius: 2px;
+    transition: height 0.15s linear;
+    box-shadow: 0 0 8px rgba(200,117,51,0.5);
+  }
+  .height-marker {
+    position: absolute;
+    left: 12px;
+    font-size: 5px;
+    color: rgba(138,180,212,0.3);
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+  .height-flag {
+    position: absolute;
+    left: 6px;
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--accent, #e8632a);
+    transform: translateY(-50%);
+  }
+
+  /* ── Game World ── */
+  .game-world {
+    position: relative;
+    width: 100%;
+    min-height: 900vh;
+  }
+
+  /* ── The Climber (fixed on screen) ── */
+  .climber {
+    position: fixed;
+    left: 100px;
+    top: 55%;
+    z-index: 100;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.9));
+    transition: top 0.08s linear;
+  }
+
+  /* Cauldron */
+  .cauldron {
+    position: relative;
+    width: 72px;
+    height: 42px;
+    background: radial-gradient(ellipse at 50% 30%, #8a6a3a, #5a3a1a 60%, #3a2008);
+    border-radius: 0 0 50% 50% / 0 0 80% 80%;
+    border: 3px solid #2a1500;
+    border-top: none;
+    box-shadow: inset 0 -12px 22px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.8);
+  }
+  .cauldron::before {
+    content: '';
+    position: absolute;
+    top: -6px; left: -5px; right: -5px;
+    height: 11px;
+    background: radial-gradient(ellipse, #9a7a4a, #6a4a2a);
+    border-radius: 50%;
+    border: 2px solid #3a2008;
+  }
+  .cauldron-rivets {
+    position: absolute;
+    top: 10px; left: 8px; right: 8px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .cauldron-rivet {
+    width: 6px; height: 6px;
+    background: radial-gradient(circle at 30% 30%, #b09050, #6a4a2a);
+    border-radius: 50%;
+    border: 1px solid #4a3018;
+  }
+
+  /* Character */
+  .character {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .char-legs { display: flex; gap: 6px; margin-bottom: -2px; }
+  .char-leg {
+    width: 10px; height: 14px;
+    background: linear-gradient(180deg, #4a3a2a, #2a1a0a);
+    border: 1px solid #1a0a00;
+    border-radius: 0 0 3px 3px;
+  }
+  .char-torso {
+    width: 22px; height: 20px;
+    background: linear-gradient(180deg, #5a4a3a, #3a2a1a);
+    border: 2px solid #2a1a0a;
+    border-radius: 3px;
+    position: relative;
+  }
+  .char-torso::after {
+    content: '';
+    position: absolute;
+    top: 4px; left: 50%; transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: #8a6a4a;
+    border-radius: 50%;
+    border: 1px solid #5a3a1a;
+  }
+  .char-arms {
+    position: absolute; top: 2px;
+    width: 100%;
+    display: flex; justify-content: space-between;
+    padding: 0 1px;
+  }
+  .char-arm {
+    width: 6px; height: 16px;
+    background: linear-gradient(180deg, #5a4a3a, #3a2a1a);
+    border: 1px solid #2a1a0a;
+    border-radius: 3px;
+    transform-origin: top center;
+    transition: transform 0.15s ease;
+  }
+  .char-arm.left { transform: rotate(20deg); }
+  .char-arm.right { transform: rotate(-20deg); }
+  .char-head {
+    width: 20px; height: 18px;
+    background: radial-gradient(ellipse at 40% 30%, #d4a574, #b8895a);
+    border-radius: 50% 50% 40% 40%;
+    border: 2px solid #8a6040;
+    position: relative;
+    margin-bottom: 2px;
+  }
+  .char-eyes {
+    position: absolute; top: 7px; left: 3px; right: 3px;
+    display: flex; justify-content: space-between; padding: 0 2px;
+  }
+  .char-eye { width: 4px; height: 4px; background: #1a1a2e; border-radius: 50%; }
+  .char-mouth {
+    position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 2px; background: #6a3020; border-radius: 0 0 3px 3px;
+  }
+
+  /* Hammer */
+  .hammer {
+    position: absolute;
+    top: -2px; right: -32px;
+    width: 44px; height: 10px;
+    background: linear-gradient(180deg, #6a5030, #4a3018);
+    border: 2px solid #2a1a08;
+    border-radius: 2px;
+    transform-origin: 8% 50%;
+    transition: transform 0.12s ease;
+  }
+  .hammer.striking {
+    animation: hammerSwingWorld 0.3s ease-out;
+  }
+  @keyframes hammerSwingWorld {
+    0%   { transform: rotate(0deg); }
+    35%  { transform: rotate(-50deg); }
+    65%  { transform: rotate(8deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .hammer-head {
+    position: absolute;
+    right: -12px; top: -7px;
+    width: 16px; height: 26px;
+    background: linear-gradient(135deg, #7a7a8a, #4a4a5a);
+    border: 2px solid #2a2a3a;
+    border-radius: 3px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+  }
+  .hammer-head::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 2px; right: 2px;
+    height: 2px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1px;
+  }
+  /* Bracket / hook */
+  .hammer-bracket {
+    position: absolute;
+    right: -18px; top: -2px;
+    width: 9px; height: 18px;
+    border: 3px solid #5a5a6a;
+    border-left: none;
+    border-radius: 0 5px 5px 0;
+    background: transparent;
+  }
+
+  .climber-shadow {
+    position: absolute;
+    bottom: -10px; left: 50%;
+    transform: translateX(-50%);
+    width: 52px; height: 10px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+
+  /* ── World Sections ── */
+  .world-section {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  /* ── THE PIT ground ── */
+  .pit-ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 220px;
+    background: linear-gradient(180deg, #3d2a15 0%, #2a1a08 40%, #1a0f05 100%);
+    border-top: 4px solid #4a3520;
+  }
+  .pit-ground::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(180deg, #5a4020, #3a2510);
+  }
+  .pit-texture {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(85deg, transparent, transparent 50px, rgba(60,40,20,0.15) 50px, rgba(60,40,20,0.15) 52px),
+      repeating-linear-gradient(175deg, transparent, transparent 40px, rgba(50,30,10,0.1) 40px, rgba(50,30,10,0.1) 42px);
+  }
+  .pit-cauldron-deep {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120vw; max-width: 1200px;
+    height: 160px;
+    background: radial-gradient(ellipse at 50% 100%, #0d0500 0%, #1a0a00 50%, transparent 100%);
+  }
+
+  /* ── Trees ── */
+  .tree { position: absolute; }
+  .tree-trunk {
+    width: 24px;
+    background: linear-gradient(90deg, #2a1a08, #4a3018, #2a1a08);
+    border: 2px solid #1a0a00;
+    border-radius: 3px;
+  }
+  .tree-canopy {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(40,80,30,0.9) 0%, rgba(20,50,15,0.7) 60%, transparent 100%);
+    filter: blur(0.5px);
+  }
+  .tree-branch {
+    position: absolute;
+    height: 10px;
+    background: linear-gradient(180deg, #4a3018, #2a1a08);
+    border: 2px solid #1a0a00;
+    border-radius: 5px;
+  }
+
+  /* ── Rocks ── */
+  .rock {
+    position: absolute;
+    background: linear-gradient(135deg, #4a4a5a 0%, #2a2a3a 50%, #1a1a2a 100%);
+    border: 2px solid #1a1a2a;
+    border-radius: 6px 10px 5px 8px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.6);
+  }
+  .rock::before {
+    content: '';
+    position: absolute;
+    top: 15%; left: 12%;
+    width: 35%; height: 25%;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  /* ── Barrels ── */
+  .barrel {
+    position: absolute;
+    width: 50px; height: 62px;
+    background: linear-gradient(90deg, #3a2008, #6a4a2a 30%, #8a6a3a 50%, #6a4a2a 70%, #3a2008);
+    border: 3px solid #1a0a00;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7), inset 0 0 15px rgba(0,0,0,0.3);
+  }
+  .barrel::before, .barrel::after {
+    content: '';
+    position: absolute; left: 0; right: 0;
+    height: 4px;
+    background: #5a5a6a;
+    border: 1px solid #3a3a4a;
+  }
+  .barrel::before { top: 8px; }
+  .barrel::after  { bottom: 8px; }
+
+  /* ── Log Bridges ── */
+  .log-bridge {
+    position: absolute;
+    height: 18px;
+    background: linear-gradient(180deg, #5a4028, #3a2510);
+    border: 2px solid #1a0a00;
+    border-radius: 9px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,200,100,0.08);
+  }
+
+  /* ── Ladder ── */
+  .ladder {
+    position: absolute;
+    width: 50px;
+  }
+  .ladder-rail {
+    position: absolute;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, #6a5030, #4a3018);
+    border: 1px solid #2a1a08;
+  }
+  .ladder-rail.l { left: 0; }
+  .ladder-rail.r { right: 0; }
+  .ladder-rung {
+    position: absolute;
+    left: 4px; right: 4px;
+    height: 4px;
+    background: linear-gradient(90deg, #5a4028, #4a3018);
+    border: 1px solid #2a1a08;
+  }
+
+  /* ── Window Frame (Getting Over It classic hook point) ── */
+  .window-frame {
+    position: absolute;
+    width: 70px; height: 50px;
+    background: linear-gradient(180deg, #2a2a3a, #1a1a2a);
+    border: 4px solid #3a3a4a;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 10px rgba(0,0,0,0.5);
+  }
+  .window-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 2px; height: 100%;
+    background: #3a3a4a;
+  }
+  .window-frame::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    width: 100%; height: 2px;
+    background: #3a3a4a;
+  }
+
+  /* ── Chimney ── */
+  .chimney {
+    position: absolute;
+    width: 40px;
+    background: linear-gradient(90deg, #3a2a2a, #5a4040, #3a2a2a);
+    border: 2px solid #1a0a0a;
+    border-radius: 2px 2px 0 0;
+  }
+  .chimney::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: -4px; right: -4px;
+    height: 10px;
+    background: #4a3030;
+    border: 2px solid #2a1a1a;
+    border-radius: 2px;
+  }
+
+  /* ── Fence ── */
+  .fence { position: absolute; display: flex; gap: 30px; }
+  .fence-post {
+    width: 8px;
+    height: 50px;
+    background: linear-gradient(90deg, #4a3a20, #6a5a30, #4a3a20);
+    border: 1px solid #2a1a08;
+    border-radius: 2px;
+  }
+  .fence-rail {
+    position: absolute; top: 10px; left: -4px;
+    width: 38px; height: 6px;
+    background: linear-gradient(180deg, #5a4a30, #3a2a18);
+    border: 1px solid #2a1a08;
+  }
+
+  /* ── Section Cards ── */
+  .section-card {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 700px;
+    background: rgba(8,8,14,0.92);
+    border: 2px solid rgba(138,180,212,0.15);
+    border-radius: 6px;
+    padding: 32px;
+    box-shadow: 0 0 60px rgba(0,0,0,0.9), inset 0 0 30px rgba(0,0,0,0.6);
+  }
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: 15%; right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent, #8ab4f8), transparent);
+  }
+  .altitude-tag {
+    font-size: 7px;
+    color: var(--accent, #8ab4f8);
+    letter-spacing: 0.2em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .altitude-tag::before {
+    content: '';
+    width: 20px; height: 2px;
+    background: var(--accent, #8ab4f8);
+    display: inline-block;
+  }
+  .section-title {
+    font-size: 16px;
+    color: #f0e6d3;
+    margin-bottom: 14px;
+    text-shadow: 0 0 20px var(--accent, #8ab4f8);
+  }
+  .section-text {
+    font-size: 9px;
+    color: rgba(200,200,212,0.55);
+    line-height: 2.2;
+  }
+
+  /* ── Checkpoint Flag ── */
+  .checkpoint { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .checkpoint-flag {
+    width: 44px; height: 26px;
+    background: var(--accent, #e8632a);
+    border: 2px solid rgba(0,0,0,0.3);
+    animation: flagWave 1.8s ease-in-out infinite;
+    transform-origin: left center;
+    box-shadow: 0 0 15px rgba(232,99,42,0.3);
+  }
+  @keyframes flagWave {
+    0%, 100% { transform: skewY(0deg) scaleX(1); }
+    50%      { transform: skewY(-6deg) scaleX(0.93); }
+  }
+  .checkpoint-pole {
+    width: 4px; height: 70px;
+    background: linear-gradient(180deg, #8a8a9a, #5a5a6a);
+    border: 1px solid #3a3a4a;
+  }
+  .checkpoint-label {
+    font-size: 6px;
+    color: rgba(138,180,212,0.5);
+    margin-top: 6px;
+    letter-spacing: 0.15em;
+  }
+
+  /* ── Campfire ── */
+  .campfire { position: absolute; text-align: center; }
+  .campfire-flame {
+    position: relative;
+    width: 16px; height: 32px;
+    margin: 0 auto;
+  }
+  .campfire-flame::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 28px;
+    background: linear-gradient(0deg, #e8632a 0%, #f8a84a 40%, #f8d88a 80%, transparent 100%);
+    border-radius: 50% 50% 20% 20%;
+    animation: flicker 0.25s ease-in-out infinite alternate;
+    box-shadow: 0 0 15px #e8632a, 0 0 30px rgba(232,99,42,0.4);
+  }
+  .campfire-flame::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 18px;
+    background: linear-gradient(0deg, #f8d88a, #fff8e0);
+    border-radius: 50%;
+    animation: flicker 0.18s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes flicker {
+    0%   { transform: translateX(-50%) scaleX(1)   scaleY(1); }
+    100% { transform: translateX(-50%) scaleX(0.75) scaleY(1.15); }
+  }
+  .campfire-pit {
+    width: 50px; height: 14px;
+    background: radial-gradient(ellipse, #3a2a18, #1a0a00);
+    border-radius: 50%;
+    border: 1px solid #0a0500;
+    margin: 0 auto;
+  }
+
+  /* ── Dirt Particles ── */
+  .dirt {
+    position: absolute;
+    width: 5px; height: 5px;
+    background: #5a4a30;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: dirtFly 0.6s ease-out forwards;
+    z-index: 9998;
+  }
+  @keyframes dirtFly {
+    0%   { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(360deg); }
+  }
+
+  /* ── Zone Labels ── */
+  .zone-label {
+    position: absolute;
+    right: 80px;
+    font-size: 20px;
+    font-weight: bold;
+    color: rgba(138,180,212,0.04);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.3em;
+    pointer-events: none;
+  }
+
+  /* ── Scroll Prompt ── */
+  .scroll-hint {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    text-align: center;
+    animation: pulse 2s ease-in-out infinite;
+    transition: opacity 0.5s;
+  }
+  .scroll-hint span {
+    font-size: 7px;
+    color: rgba(138,180,212,0.35);
+    letter-spacing: 0.2em;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .scroll-arrow {
+    font-size: 18px;
+    color: rgba(138,180,212,0.25);
+    animation: arrowBounce 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50%      { opacity: 1; }
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(6px); }
+  }
+
+  /* ── Bottom Panel ── */
+  .bottom-panel {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 48px;
+    background: rgba(4,4,8,0.95);
+    border-top: 1px solid rgba(138,180,212,0.12);
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    padding: 0 30px;
+  }
+  .bottom-panel-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 7px;
+    color: rgba(138,180,212,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Fall Warning ── */
+  .fall-warning {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 300;
+    font-size: 14px;
+    color: #e8632a;
+    text-shadow: 0 0 20px rgba(232,99,42,0.8);
+    opacity: 0;
+    pointer-events: none;
+    letter-spacing: 0.2em;
+  }
+  .fall-warning.show {
+    animation: fallFlash 0.8s ease-out forwards;
+  }
+  @keyframes fallFlash {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sky & Stars -->
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="flashlight" id="flashlight"></div>
+<div class="vignette"></div>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="hud-item">
+    <span class="hud-label">ALTITUDE</span>
+    <span class="hud-value" id="hudAlt">0m</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">ZONE</span>
+    <span class="hud-value" id="hudZone">THE PIT</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">GRIP</span>
+    <span class="hud-value success" id="hudGrip">●○○○○</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">HAMMER</span>
+    <span class="hud-value">🔨</span>
+  </div>
+</div>
+
+<!-- Height Bar -->
+<div class="height-bar">
+  <div class="height-fill" id="heightFill"></div>
+  <div class="height-flag" id="flagSummit" style="bottom:100%; --accent:#8ab4f8;"></div>
+  <div class="height-flag" id="flagRock"  style="bottom:66%;  --accent:#6a6ab0;"></div>
+  <div class="height-flag" id="flagAspen" style="bottom:33%;  --accent:#4a7b3c;"></div>
+  <div class="height-marker" style="bottom:0%">0m</div>
+  <div class="height-marker" style="bottom:33%">200m</div>
+  <div class="height-marker" style="bottom:66%">400m</div>
+  <div class="height-marker" style="bottom:100%">600m</div>
+</div>
+
+<!-- Hammer Cursor -->
+<div id="hammer-cursor">🔨</div>
+
+<!-- Fall Warning -->
+<div class="fall-warning" id="fallWarning">⚠ YOU FELL ⚠</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- GAME WORLD (scroll to climb)                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="game-world" id="gameWorld">
+
+  <!-- ══════════ ZONE 1: THE PIT (About) ══════════ -->
+  <div class="zone-label" style="top:100px;">THE PIT</div>
+
+  <div class="world-section" data-altitude="0">
+
+    <div class="pit-ground"></div>
+    <div class="pit-texture"></div>
+    <div class="pit-cauldron-deep"></div>
+
+    <!-- Muddy puddles -->
+    <div style="position:absolute;bottom:20px;left:30%;width:120px;height:20px;background:radial-gradient(ellipse,rgba(60,40,15,0.6),transparent);border-radius:50%;"></div>
+    <div style="position:absolute;bottom:15px;left:55%;width:80px;height:14px;background:radial-gradient(ellipse,rgba(60,40,15,0.5),transparent);border-radius:50%;"></div>
+
+    <!-- Rocks -->
+    <div class="rock" style="bottom:195px;left:20%;width:50px;height:30px;"></div>
+    <div class="rock" style="bottom:190px;left:23%;width:35px;height:22px;"></div>
+
+    <!-- Broken fence (hammer hook point) -->
+    <div class="fence" style="bottom:185px;right:25%;">
+      <div class="fence-post" style="height:40px;"><div class="fence-rail"></div></div>
+      <div class="fence-post" style="height:35px;"><div class="fence-rail"></div></div>
+    </div>
+
+    <!-- Campfire -->
+    <div class="campfire" style="position:absolute;bottom:195px;right:40%;">
+      <div class="campfire-flame"></div>
+      <div class="campfire-pit"></div>
+    </div>
+
+    <!-- Section Card -->
+    <div class="section-card" style="position:relative;top:-50px;--accent:#c87533;">
+      <div class="altitude-tag">ALT 0m — THE PIT</div>
+      <div class="section-title">THE PIT — About</div>
+      <div class="section-text">
+        Every climb starts from the bottom. I'm the climber — trapped in a cauldron of code,
+        swinging my hammer against the walls of ignorance, chipping away at knowledge one swing at a time.
+        <br><br>
+        The mud is thick. The air is heavy. But the view from the top...
+        that's what keeps the hammer moving.
+        <br><br>
+        <span style="color:#c87533;">「 I put my hammer into the ground and pull myself up. 」</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ZONE 2: THE ASPEN (Skills) ══════════ -->
+  <div class="zone-label" style="top:1200px;">THE ASPEN</div>
+
+  <div class="world-section" data-altitude="200">
+
+    <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(180deg,#1a2a15,#0d1508);border-top:3px solid #2a3a20;"></div>
+
+    <!-- Tree 1 — left, tall -->
+    <div class="tree" style="bottom:80px;left:12%;">
+      <div class="tree-trunk" style="height:350px;"></div>
+      <div class="tree-branch" style="bottom:280px;left:22px;width:100px;"></div>
+      <div class="tree-branch" style="bottom:200px;right:-72px;width:80px;"></div>
+      <div class="tree-branch" style="bottom:140px;left:17px;width:90px;"></div>
+      <div class="tree-canopy" style="bottom:300px;left:-20px;width:100px;height:80px;"></div>
+      <div class="tree-canopy" style="bottom:220px;right:-30px;width:90px;height:70px;"></div>
+      <div class="tree-canopy" style="bottom:150px;left:-10px;width:80px;height:60px;"></div>
+    </div>
+
+    <!-- Tree 2 — center-left -->
+    <div class="tree" style="bottom:60px;left:35%;">
+      <div class="tree-trunk" style="height:280px;width:20px;"></div>
+      <div class="tree-branch" style="bottom:220px;left:18px;width:80px;"></div>
+      <div class="tree-branch" style="bottom:160px;right:-62px;width:70px;"></div>
+      <div class="tree-canopy" style="bottom:240px;left:-15px;width:80px;height:60px;"></div>
+      <div class="tree-canopy" style="bottom:170px;right:-20px;width:70px;height:55px;"></div>
+    </div>
+
+    <!-- Tree 3 — right -->
+    <div class="tree" style="bottom:90px;right:15%;">
+      <div class="tree-trunk" style="height:320px;"></div>
+      <div class="tree-branch" style="bottom:260px;left:-92px;width:90px;"></div>
+      <div class="tree-branch" style="bottom:180px;left:-72px;width:70px;"></div>
+      <div class="tree-canopy" style="bottom:280px;left:-25px;width:85px;height:65px;"></div>
+      <div class="tree-canopy" style="bottom:190px;left:-20px;width:75px;height:55px;"></div>
+    </div>
+
+    <!-- Barrel stack -->
+    <div class="barrel" style="bottom:95px;left:55%;"></div>
+    <div class="barrel" style="bottom:95px;left:58%;"></div>
+    <div class="barrel" style="bottom:160px;left:56%;"></div>
+
+    <!-- Log bridges -->
+    <div class="log-bridge" style="bottom:100px;left:40%;width:160px;"></div>
+    <div class="log-bridge" style="bottom:170px;right:35%;width:140px;"></div>
+
+    <!-- Ladder -->
+    <div class="ladder" style="bottom:0;right:30%;height:260px;">
+      <div class="ladder-rail l"></div>
+      <div class="ladder-rail r"></div>
+      <div class="ladder-rung" style="top:8%"></div>
+      <div class="ladder-rung" style="top:18%"></div>
+      <div class="ladder-rung" style="top:28%"></div>
+      <div class="ladder-rung" style="top:38%"></div>
+      <div class="ladder-rung" style="top:48%"></div>
+      <div class="ladder-rung" style="top:58%"></div>
+      <div class="ladder-rung" style="top:68%"></div>
+      <div class="ladder-rung" style="top:78%"></div>
+      <div class="ladder-rung" style="top:88%"></div>
+    </div>
+
+    <!-- Rocks -->
+    <div class="rock" style="bottom:0;left:5%;width:90px;height:55px;"></div>
+    <div class="rock" style="bottom:50px;left:8%;width:60px;height:38px;"></div>
+    <div class="rock" style="bottom:0;right:5%;width:110px;height:65px;"></div>
+
+    <!-- Checkpoint Flag -->
+    <div class="checkpoint" style="position:absolute;bottom:200px;right:12%;">
+      <div class="checkpoint-flag" style="--accent:#4a7b3c;"></div>
+      <div class="checkpoint-pole"></div>
+      <div class="checkpoint-label">CHECKPOINT</div>
+    </div>
+
+    <!-- Section Card -->
+    <div class="section-card" style="position:relative;top:-30px;--accent:#4a7b3c;">
+      <div class="altitude-tag">ALT 200m — THE ASPEN</div>
+      <div class="section-title">THE ASPEN — Skills</div>
+      <div class="section-text">
+        The forest thickens. Every tree is a technology I've mastered, every branch a skill I've grown.
+        <br><br>
+        <span style="color:#4a7b3c;">FRONTEND</span> — React, TypeScript, Next.js, Tailwind, Framer Motion
+        <br>
+        <span style="color:#4a7b3c;">BACKEND</span> — Node.js, PostgreSQL, MongoDB, GraphQL, REST
+        <br>
+        <span style="color:#4a7b3c;">DEVOPS</span> — Docker, AWS, CI/CD, Vercel, GitHub Actions
+        <br>
+        <span style="color:#4a7b3c;">TOOLS</span> — Figma, Playwright, Git, Linux, VIM
+        <br><br>
+        Each skill is a foothold. I don't just touch them — I grip them.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ZONE 3: THE ROCK FACE (Projects) ══════════ -->
+  <div class="zone-label" style="top:2300px;">THE ROCK FACE</div>
+
+  <div class="world-section" data-altitude="400">
+
+    <div style="position:absolute;bottom:0;left:0;right:0;height:130px;background:linear-gradient(180deg,#2a2a3a,#1a1a2a);border-top:3px solid #3a3a4a;"></div>
+
+    <!-- Big rocks -->
+    <div class="rock" style="bottom:0;left:8%;width:110px;height:80px;"></div>
+    <div class="rock" style="bottom:75px;left:10%;width:70px;height:50px;"></div>
+    <div class="rock" style="bottom:0;left:12%;width:50px;height:35px;"></div>
+    <div class="rock" style="bottom:0;right:6%;width:130px;height:90px;"></div>
+    <div class="rock" style="bottom:85px;right:9%;width:80px;height:55px;"></div>
+
+    <!-- Log bridges (handholds) -->
+    <div class="log-bridge" style="bottom:100px;left:25%;width:180px;"></div>
+    <div class="log-bridge" style="bottom:190px;right:28%;width:150px;"></div>
+    <div class="log-bridge" style="bottom:280px;left:32%;width:160px;"></div>
+
+    <!-- Window frames (classic hook points!) -->
+    <div class="window-frame" style="bottom:200px;right:18%;"></div>
+    <div class="window-frame" style="bottom:310px;left:20%;"></div>
+
+    <!-- Barrel stack -->
+    <div class="barrel" style="bottom:130px;left:50%;"></div>
+    <div class="barrel" style="bottom:195px;left:50%;"></div>
+
+    <!-- Ladder -->
+    <div class="ladder" style="bottom:0;left:55%;height:220px;">
+      <div class="ladder-rail l"></div>
+      <div class="ladder-rail r"></div>
+      <div class="ladder-rung" style="top:10%"></div>
+      <div class="ladder-rung" style="top:22%"></div>
+      <div class="ladder-rung" style="top:34%"></div>
+      <div class="ladder-rung" style="top:46%"></div>
+      <div class="ladder-rung" style="top:58%"></div>
+      <div class="ladder-rung" style="top:70%"></div>
+      <div class="ladder-rung" style="top:82%"></div>
+    </div>
+
+    <!-- Campfire -->
+    <div class="campfire" style="position:absolute;bottom:140px;left:8%;">
+      <div class="campfire-flame"></div>
+      <div class="campfire-pit"></div>
+    </div>
+
+    <!-- Checkpoint Flag -->
+    <div class="checkpoint" style="position:absolute;bottom:300px;right:8%;">
+      <div class="checkpoint-flag" style="--accent:#6a6ab0;"></div>
+      <div class="checkpoint-pole"></div>
+      <div class="checkpoint-label">CHECKPOINT</div>
+    </div>
+
+    <!-- Section Card -->
+    <div class="section-card" style="position:relative;top:-20px;--accent:#6a6ab0;">
+      <div class="altitude-tag">ALT 400m — THE ROCK FACE</div>
+      <div class="section-title">THE ROCK FACE — Projects</div>
+      <div class="section-text">
+        The steepest section. Solid rock — no handholds, no footholds.
+        I had to carve each one from nothing.
+        <br><br>
+        <span style="color:#6a6ab0;">PORTFOLIO v2</span> — Multi-theme engine, custom cursor system, sprite animations
+        <br>
+        <span style="color:#6a6ab0;">FULL-STACK DASHBOARD</span> — Real-time data, complex state, every tool in the kit
+        <br>
+        <span style="color:#6a6ab0;">API PLATFORM</span> — Rate limits, caching, resilience under pressure
+        <br>
+        <span style="color:#6a6ab0;">AI AGENT FRAMEWORK</span> — Multi-agent orchestration, durable sessions, tool calling
+        <br><br>
+        Each project is a crux move. I didn't slip.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ZONE 4: THE SUMMIT (Contact) ══════════ -->
+  <div class="zone-label" style="top:3400px;">THE SUMMIT</div>
+
+  <div class="world-section" data-altitude="600">
+
+    <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(180deg,#2a3050,#1a2040);border-top:3px solid #3a4060;"></div>
+
+    <!-- Ice rocks -->
+    <div class="rock" style="bottom:0;left:5%;width:90px;height:60px;background:linear-gradient(135deg,#5a6a8a,#3a4a6a);"></div>
+    <div class="rock" style="bottom:55px;left:8%;width:60px;height:40px;background:linear-gradient(135deg,#5a6a8a,#3a4a6a);"></div>
+    <div class="rock" style="bottom:0;right:8%;width:120px;height:75px;background:linear-gradient(135deg,#5a6a8a,#3a4a6a);"></div>
+
+    <!-- Chimney -->
+    <div class="chimney" style="position:absolute;bottom:95px;right:25%;height:80px;"></div>
+
+    <!-- Final ladder -->
+    <div class="ladder" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:180px;">
+      <div class="ladder-rail l"></div>
+      <div class="ladder-rail r"></div>
+      <div class="ladder-rung" style="top:10%"></div>
+      <div class="ladder-rung" style="top:24%"></div>
+      <div class="ladder-rung" style="top:38%"></div>
+      <div class="ladder-rung" style="top:52%"></div>
+      <div class="ladder-rung" style="top:66%"></div>
+      <div class="ladder-rung" style="top:80%"></div>
+    </div>
+
+    <!-- Section Card -->
+    <div class="section-card" style="position:relative;top:-10px;--accent:#8ab4f8;border-color:rgba(138,180,212,0.35);">
+      <div class="altitude-tag">ALT 600m — THE SUMMIT</div>
+      <div class="section-title">THE SUMMIT — Contact</div>
+      <div class="section-text">
+        You made it. The air is thin, the view is endless.
+        <br><br>
+        This is the flag at the top. If you're reading this, you've climbed as high as I have.
+        Let's climb together.
+        <br><br>
+        <span style="color:#8ab4f8;">📧 email@example.com</span>
+        &nbsp;&nbsp;<span style="color:#8ab4f8;">💻 github.com/username</span>
+        &nbsp;&nbsp;<span style="color:#8ab4f8;">💼 linkedin.com/in/username</span>
+        <br><br>
+        <span style="color:#8ab4f8;font-size:11px;">「 The climb never really ends. You just find a new mountain. 」</span>
+      </div>
+    </div>
+
+    <!-- Summit Flag -->
+    <div class="checkpoint" style="position:absolute;bottom:280px;left:50%;transform:translateX(-50%);">
+      <div class="checkpoint-flag" style="--accent:#8ab4f8;width:56px;height:32px;"></div>
+      <div class="checkpoint-pole" style="height:90px;"></div>
+      <div class="checkpoint-label" style="color:#8ab4f8;font-size:7px;">SUMMIT REACHED</div>
+    </div>
+
+    <!-- Sparkles -->
+    <div style="position:absolute;bottom:320px;left:45%;font-size:12px;animation:twinkle 1.5s ease-in-out infinite;">✨</div>
+    <div style="position:absolute;bottom:340px;right:46%;font-size:10px;animation:twinkle 2s ease-in-out infinite 0.5s;">✨</div>
+    <div style="position:absolute;bottom:310px;left:52%;font-size:8px;animation:twinkle 1.8s ease-in-out infinite 1s;">✨</div>
+  </div>
+
+</div>
+
+<!-- Scroll Hint -->
+<div class="scroll-hint" id="scrollHint">
+  <span>SCROLL TO CLIMB · CLICK OR SPACE TO SWING HAMMER</span>
+  <div class="scroll-arrow">▼</div>
+</div>
+
+<!-- Bottom Panel -->
+<div class="bottom-panel">
+  <div class="bottom-panel-item"><span>🔨</span><span>SWING HAMMER TO GRAB</span></div>
+  <div class="bottom-panel-item"><span>⬆</span><span>SCROLL TO CLIMB</span></div>
+  <div class="bottom-panel-item"><span>🏕</span><span>CAMPSITES = CHECKPOINTS</span></div>
+  <div class="bottom-panel-item"><span>⚠</span><span>ONE WRONG MOVE AND YOU FALL</span></div>
+</div>
+
+<script>
+  // ── Stars ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 150; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (2 + Math.random() * 5) + 's');
+    star.style.setProperty('--min-o', (0.15 + Math.random() * 0.25).toFixed(2));
+    const s = 1 + Math.random() * 2;
+    star.style.width = star.style.height = s + 'px';
+    starsEl.appendChild(star);
+  }
+
+  // ── Hammer Cursor ──
+  const cursor = document.getElementById('hammer-cursor');
+  const flashlight = document.getElementById('flashlight');
+
+  document.addEventListener('mousemove', (e) => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    flashlight.style.left = e.clientX + 'px';
+    flashlight.style.top  = e.clientY + 'px';
+  });
+
+  function swingHammer(x, y) {
+    cursor.classList.add('striking');
+    const hammerEl = document.getElementById('climber-hammer');
+    if (hammerEl) hammerEl.classList.add('striking');
+    spawnDirt(x, y);
+    setTimeout(() => {
+      cursor.classList.remove('striking');
+      if (hammerEl) hammerEl.classList.remove('striking');
+    }, 300);
+  }
+
+  document.addEventListener('mousedown', (e) => swingHammer(e.clientX, e.clientY));
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); swingHammer(window.innerWidth/2, window.innerHeight/2); }
+  });
+
+  // ── Dirt Particles ──
+  function spawnDirt(cx, cy) {
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('div');
+      p.className = 'dirt';
+      p.style.left = cx + 'px';
+      p.style.top  = cy + 'px';
+      p.style.setProperty('--dx', (Math.random()-0.5)*100 + 'px');
+      p.style.setProperty('--dy', (-30 - Math.random()*80) + 'px');
+      const colors = ['#5a4a30','#6a5a40','#4a3a20','#7a6a50','#3a2a10'];
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 600);
+    }
+  }
+
+  // ── Climber Position (fixed on screen, world scrolls around it) ──
+  const heightFill   = document.getElementById('heightFill');
+  const hudAlt       = document.getElementById('hudAlt');
+  const hudZone      = document.getElementById('hudZone');
+  const hudGrip      = document.getElementById('hudGrip');
+  const scrollHint   = document.getElementById('scrollHint');
+
+  const zones = [
+    { name: 'THE PIT',       accent: '#c87533', grip: '●○○○○' },
+    { name: 'THE ASPEN',     accent: '#4a7b3c', grip: '●●○○○' },
+    { name: 'THE ROCK FACE', accent: '#6a6ab0', grip: '●●●○○' },
+    { name: 'THE SUMMIT',    accent: '#8ab4f8', grip: '●●●●●' },
+  ];
+
+  function updateClimber() {
+    const st    = window.scrollY;
+    const docH  = document.documentElement.scrollHeight - window.innerHeight;
+    const prog  = Math.min(st / docH, 1);
+
+    // Height bar
+    heightFill.style.height = (prog * 100) + '%';
+
+    // Altitude
+    const alt = Math.round(prog * 600);
+    hudAlt.textContent = alt + 'm';
+
+    // Zone
+    const zi = Math.min(Math.floor(prog * 4), 3);
+    hudZone.textContent = zones[zi].name;
+    hudZone.style.color = zones[zi].accent;
+    hudGrip.textContent = zones[zi].grip;
+
+    // Hide scroll hint
+    scrollHint.style.opacity = st > 80 ? '0' : '1';
+  }
+
+  window.addEventListener('scroll', updateClimber, { passive: true });
+  updateClimber();
+</script>
+
+</body>
+</html>
