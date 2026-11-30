@@ -36,350 +36,137 @@
   --background-pattern: dots;
 }
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  html {
-    scroll-behavior: smooth;
-    transition: background-color var(--transition-duration), color var(--transition-duration);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    font-family: var(--font-sans);
-    transition: background-color var(--transition-duration), color var(--transition-duration);
-  }
-
-  /* Font utility classes */
-  .font-mono {
-    font-family: var(--font-mono) !important;
-  }
-
-  .font-sans {
-    font-family: var(--font-sans) !important;
-  }
-
-  .font-display {
-    font-family: var(--font-display) !important;
-  }
-
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background-color: var(--color-background);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--color-muted);
-    border-radius: 9999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-primary);
-  }
-
-  ::-webkit-scrollbar-corner {
-    background-color: var(--color-background);
-  }
-
-  /* Selection */
-  ::selection {
-    background-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
-    color: var(--color-primary-foreground);
-  }
-
-  /* Focus visible */
-  :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 4px var(--color-background);
-  }
+/* Per-style base skin */
+.yakuza-background {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .animate-in {
-    animation: animateIn 0.5s ease-out forwards;
-  }
-
-  @keyframes animateIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Gradient text using theme colors */
-  .gradient-text {
-    background: linear-gradient(to right, var(--color-primary), var(--color-accent), var(--color-primary));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    background-size: 200% auto;
-    animation: gradientShift 3s ease infinite;
-  }
-
-  @keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-
-  /* Glow effects using theme colors */
-  .glow-primary {
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) calc(var(--glow-intensity) * 100%), transparent),
-                0 0 40px color-mix(in srgb, var(--color-primary) calc(var(--glow-intensity) * 50%), transparent);
-  }
-
-  .glow-accent {
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) calc(var(--glow-intensity) * 100%), transparent),
-                0 0 40px color-mix(in srgb, var(--color-accent) calc(var(--glow-intensity) * 50%), transparent);
-  }
-
-  /* Glass morphism using theme colors */
-  .glass {
-    background-color: color-mix(in srgb, var(--color-card) 80%, transparent);
-    backdrop-filter: blur(24px);
-    border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
-  }
-
-  .glass-dark {
-    background-color: color-mix(in srgb, var(--color-background) 80%, transparent);
-    backdrop-filter: blur(24px);
-    border: 1px solid var(--color-border);
-  }
-
-  /* Card base */
-  .card {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    color: var(--color-card-foreground);
-  }
-
-  .card:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
-  }
-
-  /* Button variants */
-  .btn-primary {
-    background-color: var(--color-primary);
-    color: var(--color-primary-foreground);
-    border: 1px solid var(--color-primary);
-  }
-
-  .btn-primary:hover {
-    background-color: color-mix(in srgb, var(--color-primary) 90%, white);
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) 40%, transparent);
-  }
-
-  .btn-secondary {
-    background-color: var(--color-secondary);
-    color: var(--color-secondary-foreground);
-    border: 1px solid var(--color-border);
-  }
-
-  .btn-secondary:hover {
-    background-color: var(--color-muted);
-    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
-    color: var(--color-primary);
-  }
-
-  .btn-accent {
-    background-color: var(--color-accent);
-    color: var(--color-accent-foreground);
-    border: 1px solid var(--color-accent);
-  }
-
-  .btn-accent:hover {
-    background-color: color-mix(in srgb, var(--color-accent) 90%, white);
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 40%, transparent);
-  }
-
-  .btn-ghost {
-    background-color: transparent;
-    color: var(--color-foreground);
-    border: 1px solid transparent;
-  }
-
-  .btn-ghost:hover {
-    background-color: var(--color-secondary);
-    border-color: var(--color-border);
-  }
-
-  /* Input styles */
-  .input {
-    background-color: var(--color-secondary);
-    border: 1px solid var(--color-border);
-    color: var(--color-foreground);
-  }
-
-  .input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
-  }
-
-  .input::placeholder {
-    color: var(--color-muted-foreground);
-  }
-
-  /* Badge/tag */
-  .badge {
-    background-color: var(--color-secondary);
-    border: 1px solid var(--color-border);
-    color: var(--color-muted-foreground);
-  }
-
-  .badge:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
-    color: var(--color-primary);
-  }
+.yakuza-bg-gradient {
+  position: absolute;
+  inset: 0;
+  transition: background 0.6s ease;
 }
 
-/* Keyframes for animations - use CSS variables for timing */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+.yakuza-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+.yakuza-rain-drop {
+  position: absolute;
+  top: -20px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(200,75,245,0.5), transparent);
+  animation: yakuza-rain-fall linear infinite;
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes yakuza-rain-fall {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
 }
 
-.animate-float {
-  animation: float var(--float-speed) ease-in-out infinite;
+/* Rush speed lines */
+.yakuza-speedlines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-.animate-pulse-glow {
-  animation: pulse-glow var(--pulse-speed) ease-in-out infinite;
+.yakuza-speedline {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 45, 45, 0.6), transparent);
+  animation: yakuza-speedline-move linear infinite;
 }
 
-.animate-slide-up {
-  animation: slideUp 0.6s ease-out forwards;
+@keyframes yakuza-speedline-move {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200vw); }
 }
 
-/* Terminal cursor blink */
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
+/* Dragon particles */
+.yakuza-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-.caret-blink {
-  animation: blink 1s step-end infinite;
+.yakuza-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 215, 0, 0.8);
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
+  animation: yakuza-particle-rise linear infinite;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-float,
-  .animate-pulse-glow,
-  .animate-slide-up {
-    animation: none !important;
-  }
+@keyframes yakuza-particle-rise {
+  0%   { transform: translateY(0) scale(1); opacity: 0; }
+  10%  { opacity: 0.4; }
+  90%  { opacity: 0.2; }
+  100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
 }
 
-/* Background patterns */
-.bg-pattern-grid {
-  background-image:
-    linear-gradient(var(--color-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
-  background-size: 60px 60px;
+/* CRT scanlines */
+.crt-overlay::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanline 0.1s linear infinite;
 }
 
-.bg-pattern-dots {
-  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* Pixel font rendering */
+.font-display, .font-sans, .font-mono {
+  image-rendering: pixelated;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
 }
 
-.bg-pattern-mesh {
-  background-image:
-    radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--color-primary) 15%, transparent) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, color-mix(in srgb, var(--color-accent) 15%, transparent) 0%, transparent 50%),
-    radial-gradient(ellipse at 40% 60%, color-mix(in srgb, var(--color-primary) 10%, transparent) 0%, transparent 40%);
+/* Glitch text effect */
+.gitch-text {
+  position: relative;
+  text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent);
+  animation: glitch 2s infinite linear alternate-reverse;
 }
 
-.bg-pattern-stars {
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, var(--color-primary) 50%, transparent),
-    radial-gradient(1px 1px at 30% 40%, var(--color-accent) 50%, transparent),
-    radial-gradient(1px 1px at 50% 60%, var(--color-primary) 50%, transparent),
-    radial-gradient(2px 2px at 70% 80%, var(--color-accent) 50%, transparent),
-    radial-gradient(1px 1px at 90% 10%, var(--color-primary) 50%, transparent);
-  background-size: 200px 200px;
-  animation: starfield 20s linear infinite;
+.gitch-text::before,
+.gitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
-@keyframes starfield {
-  from { background-position: 0 0; }
-  to { background-position: 200px 200px; }
+.gitch-text::before {
+  left: 2px;
+  text-shadow: -2px 0 var(--color-accent);
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
 }
 
-/* Theme-specific overrides using data-theme attribute */
-[data-theme="cyberpunk"] {
-  /* Glitch text effect */
-  .glitch-text {
-    position: relative;
-    text-shadow: 0.05em 0 0 var(--color-primary), -0.05em 0 0 var(--color-accent);
-    animation: glitch 2s infinite linear alternate-reverse;
-  }
-
-  .glitch-text::before,
-  .glitch-text::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .glitch-text::before {
-    left: 2px;
-    text-shadow: -2px 0 var(--color-accent);
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim 5s infinite linear alternate-reverse;
-  }
-
-  .glitch-text::after {
-    left: -2px;
-    text-shadow: -2px 0 var(--color-primary);
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim2 5s infinite linear alternate-reverse;
-  }
+.gitch-text::after {
+  left: -2px;
+  text-shadow: -2px 0 var(--color-primary);
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim2 5s infinite linear alternate-reverse;
 }
 
 @keyframes glitch {
@@ -412,53 +199,40 @@
   100% { clip: rect(65px, 9999px, 119px, 0); }
 }
 
-[data-theme="retro"] {
-  /* CRT scanlines */
-  .crt-overlay::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 0, 0, 0.15) 2px,
-      rgba(0, 0, 0, 0.15) 4px
-    );
-    pointer-events: none;
-    z-index: 9999;
-    animation: scanline 0.1s linear infinite;
-  }
-
-  /* Pixel font rendering */
-  .font-display, .font-sans, .font-mono {
-    image-rendering: pixelated;
-    font-smooth: never;
-    -webkit-font-smoothing: none;
-  }
+/* CRT scanlines */
+[data-theme="retro"] .crt-overlay::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanline 0.1s linear infinite;
 }
 
-[data-theme="minimal"] {
-  /* Extra subtle animations */
-  .animate-float {
-    animation-duration: 12s !important;
-  }
+[data-theme="retro"] .font-display, [data-theme="retro"] .font-sans, [data-theme="retro"] .font-mono {
+  image-rendering: pixelated;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
 }
 
-[data-theme="space"] {
-  /* Star twinkle */
-  .star-twinkle {
-    animation: twinkle 3s ease-in-out infinite;
-  }
+/* Extra subtle animations */
+[data-theme="minimal"] .animate-float {
+  animation-duration: 12s !important;
 }
 
-/* Keyframes for theme-specific animations - must be at top level */
-@keyframes scanline {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(4px); }
+/* Star twinkle */
+[data-theme="space"] .star-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
 }
 
 @keyframes twinkle {
@@ -466,20 +240,17 @@
   50% { opacity: 1; transform: scale(1.2); }
 }
 
-/* ============================================================
-   osu! Theme — DDLC Skin v1.0 inspired redesign
-   Uses the skin assets copied into public/osu-skin:
-   - menu-background.jpg for the DDLC classroom/artwork background
-   - menu-button-background.png for the Doki Doki nav/chrome texture
-   - comboburst-0.png as a side decoration that stays away from content
-   - cursor.png, cursortrail.png, approachcircle.png, cursormiddle.png for cursor
-   ============================================================ */
+/* Keyframes for theme-specific animations */
+@keyframes scanline {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
 
+/* osu! Theme — DDLC Skin v1.0 inspired redesign */
 [data-theme="osu"] body {
   background: #16070b;
 }
 
-/* ---- Background artwork (image-backed DDLC skin) ---- */
 .osu-artwork {
   position: fixed;
   inset: 0;
@@ -585,7 +356,6 @@
   background: radial-gradient(ellipse at center, transparent 40%, rgba(13, 2, 6, 0.92) 100%);
 }
 
-/* ---- Top/bottom bars: DDLC skin menu chrome ---- */
 .osu-top-bar,
 .osu-bottom-bar {
   position: fixed;
@@ -642,7 +412,7 @@
   font-weight: 700;
   font-size: 0.875rem;
   color: #ffddec;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 252, 0.06);
   border: 1px solid rgba(255, 221, 231, 0.18);
   transition: all 0.2s ease;
 }
@@ -654,7 +424,6 @@
   box-shadow: 0 0 18px rgba(242, 24, 57, 0.3);
 }
 
-/* ---- Floating Pill Navigation ---- */
 .osu-pill-nav {
   position: fixed;
   bottom: 24px;
@@ -704,7 +473,7 @@
 
 .osu-pill-item:hover {
   color: rgba(255, 247, 250, 0.9);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 250, 0.07);
 }
 
 .osu-pill-item:focus-visible {
@@ -744,7 +513,7 @@
 
 .osu-pill-nav .osu-pill-item.osu-pill-active {
   color: rgba(255, 247, 250, 0.95);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 250, 0.1);
 }
 
 .osu-pill-nav .osu-pill-item.osu-pill-active .osu-pill-dot {
@@ -759,7 +528,6 @@
   letter-spacing: 0.04em;
 }
 
-/* ---- Hero adjustments when osu theme active ---- */
 [data-theme="osu"] #hero {
   min-height: 100vh;
   display: flex;
@@ -841,7 +609,6 @@
   box-shadow: 0 0 50px rgba(242, 24, 57, 0.78), 0 0 24px rgba(255, 192, 0, 0.28);
 }
 
-/* ---- Section content glass cards ---- */
 [data-theme="osu"] section > div.max-w-6xl,
 [data-theme="osu"] section > div.container {
   position: relative;
@@ -866,7 +633,6 @@
   color: transparent;
 }
 
-/* ---- SectionNavigator as vertical osu/DDLC dots on right ---- */
 [data-theme="osu"] .osu-section-nav {
   position: fixed;
   right: 24px;
@@ -906,7 +672,6 @@
   border-color: #fff7fa;
 }
 
-/* ---- Glow utility ---- */
 [data-theme="osu"] .glow-osu {
   box-shadow:
     0 0 20px rgba(242, 24, 57, 0.62),
@@ -914,7 +679,6 @@
     0 0 60px rgba(255, 141, 176, 0.22);
 }
 
-/* ---- Circular hit-circle buttons ---- */
 [data-theme="osu"] .osu-circle {
   border-radius: 50%;
   aspect-ratio: 1;
@@ -943,13 +707,6 @@
   transform: scale(0.92);
 }
 
-@keyframes ddlc-glow-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  35% { transform: translate(2vw, -1.5vw) scale(1.07); }
-  70% { transform: translate(-1.5vw, 2vw) scale(0.95); }
-}
-
-/* osu! Beat pulse animation */
 @keyframes beat-pulse {
   0%, 100% {
     transform: scale(1);
@@ -961,7 +718,6 @@
   }
 }
 
-/* osu! Ripple effect */
 @keyframes osu-ripple {
   0% {
     transform: scale(0);
@@ -973,7 +729,6 @@
   }
 }
 
-/* osu! Slide in animation */
 @keyframes osu-slide-in {
   from {
     transform: translateX(100%);
@@ -985,7 +740,6 @@
   }
 }
 
-/* osu! Bounce animation */
 @keyframes osu-bounce {
   0%, 20%, 50%, 80%, 100% {
     transform: translateY(0);
@@ -1034,16 +788,12 @@
   }
 }
 
-/* ─────────────────────────────────────────────
-   Hollow Knight Theme Styles
-   ───────────────────────────────────────────── */
-
+/* Hollow Knight Theme */
 [data-theme="hollowknight"] {
   --font-display: 'Cinzel', 'Playfair Display', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
 }
 
-/* Parallax map layers */
 [data-theme="hollowknight"] .hk-background {
   position: fixed;
   inset: 0;
@@ -1060,7 +810,6 @@
               linear-gradient(180deg, #05050a 0%, #08080c 40%, #0a0a14 100%);
 }
 
-/* Main active map — full-bleed immersive */
 [data-theme="hollowknight"] .hk-map-layer-active {
   position: absolute;
   inset: 0;
@@ -1068,7 +817,6 @@
   will-change: transform;
 }
 
-/* Ambient secondary map layer — subtle, slow parallax */
 [data-theme="hollowknight"] .hk-map-layer-ambient {
   position: absolute;
   inset: 0;
@@ -1086,7 +834,6 @@
   opacity: 1;
 }
 
-/* Map area transition — fade between sections */
 @keyframes hk-map-fade-in {
   from { opacity: 0; transform: scale(1.03); }
   to   { opacity: 1; transform: scale(1); }
@@ -1098,7 +845,6 @@
   animation: hk-map-fade-in 1.2s ease-out forwards;
 }
 
-/* Map border frame */
 [data-theme="hollowknight"] .hk-map-frame {
   position: absolute;
   inset: 0;
@@ -1164,7 +910,6 @@
 [data-theme="hollowknight"] .hk-map-border-left { left: 48px; }
 [data-theme="hollowknight"] .hk-map-border-right { right: 48px; }
 
-/* Vignette */
 [data-theme="hollowknight"] .hk-vignette {
   position: absolute;
   inset: 0;
@@ -1172,7 +917,6 @@
   pointer-events: none;
 }
 
-/* Rain / infection particles */
 [data-theme="hollowknight"] .hk-rain {
   position: absolute;
   inset: 0;
@@ -1197,7 +941,6 @@
   100% { transform: translateY(100vh); opacity: 0; }
 }
 
-/* Floating dust particles */
 [data-theme="hollowknight"] .hk-dust {
   position: absolute;
   inset: 0;
@@ -1223,7 +966,6 @@
   100% { transform: translateY(-120px) translateX(30px); opacity: 0; }
 }
 
-/* Area name banner */
 [data-theme="hollowknight"] .hk-area-banner {
   display: flex;
   align-items: center;
@@ -1260,7 +1002,6 @@
   color: rgba(200,200,212,0.5);
 }
 
-/* Quest log trigger */
 [data-theme="hollowknight"] .hk-quest-trigger {
   display: flex;
   align-items: center;
@@ -1271,7 +1012,6 @@
   transition: all 0.3s ease;
 }
 
-/* Quest log panel */
 [data-theme="hollowknight"] .hk-quest-log {
   display: flex;
   align-items: center;
@@ -1436,7 +1176,6 @@
   font-style: italic;
 }
 
-/* Sprite decorations — floating atmospheric PNG frames */
 [data-theme="hollowknight"] .hk-sprite-decorations {
   position: absolute;
   inset: 0;
@@ -1454,7 +1193,6 @@
   50% { transform: translateY(-8px) scale(1.03); }
 }
 
-/* Dedicated sprite-sheet animation class — bg-size = full sheet, element matches aspect ratio */
 .hk-sprite-idle {
   background-image: var(--hk-sheet);
   background-size: var(--hk-bg-w, 192px) var(--hk-bg-h, 32px);
@@ -1463,14 +1201,11 @@
   image-rendering: pixelated;
 }
 
-/* Sprite-sheet idle cycle animations (vertical frame sweep) */
-/* Elderbug: 6 frames at rows 22,205,387,571,754,936 — each ~162px tall */
 @keyframes hk-elderbug-idle {
   from { background-position: 0px -22px; }
   to   { background-position: 0px -936px; }
 }
 
-/* Grimmchild: 6 idle frames in row 0 of a 6-col grid (1347×738 sheet) */
 @keyframes hk-grimmchild-idle {
   from { background-position: 0px 0px; }
   to   { background-position: -1125px 0px; }
@@ -1481,7 +1216,6 @@
   50% { box-shadow: 0 0 50px 20px rgba(255,200,100,0.6); }
 }
 
-/* Section navigator — Hollow Knight style */
 [data-theme="hollowknight"] .hk-section-nav-item {
   display: flex;
   flex-direction: row;
@@ -1527,7 +1261,6 @@
   font-family: var(--font-mono);
 }
 
-/* Hero section — Hollow Knight */
 [data-theme="hollowknight"] #hero,
 [data-theme="hollowknight"] .hero-section {
   position: relative;
@@ -1549,7 +1282,6 @@
   color: rgba(138,180,212,0.8);
 }
 
-/* About, Skills, Projects, Experience, Contact sections — HK style */
 [data-theme="hollowknight"] #about,
 [data-theme="hollowknight"] #skills,
 [data-theme="hollowknight"] #projects,
@@ -1662,7 +1394,6 @@
   outline: none;
 }
 
-/* Footer — HK style */
 [data-theme="hollowknight"] .footer {
   border-top: 1px solid rgba(42,42,58,0.4);
   background: rgba(8,8,12,0.9);
@@ -1676,7 +1407,6 @@
   letter-spacing: 0.1em;
 }
 
-/* Music player — HK style */
 [data-theme="hollowknight"] .music-player {
   background: rgba(8,8,12,0.95);
   border: 1px solid rgba(138,180,212,0.2);
@@ -1707,7 +1437,6 @@
   color: rgba(90,90,114,0.7);
 }
 
-/* Welcome screen — HK style */
 [data-theme="hollowknight"] .welcome-screen {
   background: radial-gradient(ellipse at center, rgba(8,8,12,0.95) 0%, rgba(4,4,8,0.98) 100%);
 }
@@ -1741,7 +1470,6 @@
   transform: scale(1.05);
 }
 
-/* Game selector — HK style */
 [data-theme="hollowknight"] .game-selector {
   background: rgba(8,8,12,0.95);
   border: 1px solid rgba(42,42,58,0.5);
@@ -1764,7 +1492,6 @@
   border-color: rgba(138,180,212,0.5);
 }
 
-/* Scrollbar — HK style */
 [data-theme="hollowknight"] ::-webkit-scrollbar {
   width: 6px;
 }
@@ -1782,7 +1509,6 @@
   background: rgba(138,180,212,0.5);
 }
 
-/* Animations — HK */
 [data-theme="hollowknight"] .animate-fade-in {
   animation: hk-fade-in 0.8s ease forwards;
 }
@@ -1818,21 +1544,7 @@
   }
 }
 
-/* ─────────────────────────────────────────────
-   Hollow Knight Sprite Sheet Frame Display
-   Usage:
-     <div className="hk-sprite"
-       style={{
-         '--hk-sheet': "url('/hollow-knight/spritepack - Grimmchild.png')",
-         '--hk-cols': 6,
-         '--hk-rows': 14,
-         '--hk-frame': 0,
-         '--hk-size': '32px',
-       }} />
-   Frame index is row-major: frame = row * cols + col
-   ───────────────────────────────────────────── */
-
-/* Primary: uses background-position with CSS calc (no JS math needed) */
+/* Hollow Knight Sprite Sheet */
 .hk-sprite {
   position: relative;
   width: var(--hk-size, 32px);
@@ -1846,7 +1558,6 @@
   image-rendering: pixelated;
 }
 
-/* Fallback: clip-path approach (works in all modern browsers) */
 .hk-sprite-clip {
   position: relative;
   width: var(--hk-size, 32px);
@@ -1855,7 +1566,6 @@
   image-rendering: pixelated;
 }
 
-/* Uses CSS custom properties to position the sprite sheet background */
 .hk-sprite-clip::before {
   content: '';
   position: absolute;
@@ -1869,7 +1579,6 @@
   image-rendering: pixelated;
 }
 
-/* Section navigator Elderbug sprite icon */
 [data-theme="hollowknight"] .hk-section-nav-elderbug {
   flex-shrink: 0;
   width: 24px;
@@ -1884,54 +1593,7 @@
   gap: 1px;
 }
 
-/* ═══════════════════════════════════════════
-   YAKUZA THEME — Per-style visual layers
-   ═══════════════════════════════════════════ */
-
-@keyframes yakuza-beast-jitter {
-  0%, 100% { transform: translate(0, 0) skewX(0deg); }
-  25% { transform: translate(1px, -1px) skewX(0.5deg); }
-  50% { transform: translate(-1px, 1px) skewX(-0.5deg); }
-  75% { transform: translate(1px, 1px) skewX(0.3deg); }
-}
-
-@keyframes yakuza-beast-pulse {
-  0%, 100% { opacity: 0.12; }
-  50% { opacity: 0.2; }
-}
-
-@keyframes yakuza-rain-fall {
-  0% { transform: translateY(-20px); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(110vh); opacity: 0; }
-}
-
-@keyframes yakuza-speedline {
-  0% { transform: translateX(-100%); opacity: 0; }
-  50% { opacity: 0.2; }
-  100% { transform: translateX(200%); opacity: 0; }
-}
-
-@keyframes yakuza-particle-rise {
-  0% { transform: translateY(0) scale(1); opacity: 0; }
-  10% { opacity: 0.4; }
-  90% { opacity: 0.2; }
-  100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
-}
-
-@keyframes yakuza-blood-drip {
-  0% { transform: scaleY(0); transform-origin: top; opacity: 0.6; }
-  70% { transform: scaleY(1); transform-origin: top; opacity: 0.4; }
-  100% { transform: scaleY(1.1); transform-origin: top; opacity: 0; }
-}
-
-@keyframes yakuza-hud-flash {
-  0% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 0; transform: scale(1); }
-}
-
-/* ── Background layers ─────────────────────── */
+/* Yakuza Theme */
 .yakuza-background {
   position: fixed;
   inset: 0;
@@ -1960,6 +1622,11 @@
   animation: yakuza-rain-fall linear infinite;
 }
 
+@keyframes yakuza-rain-fall {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
 .yakuza-speedlines {
   position: absolute;
   inset: 0;
@@ -1968,10 +1635,14 @@
 
 .yakuza-speedline {
   position: absolute;
-  left: 0;
   height: 1px;
-  background: linear-gradient(to right, transparent, rgba(255,45,45,0.5), transparent);
-  animation: yakuza-speedline linear infinite;
+  background: linear-gradient(to right, transparent, rgba(255, 45, 45, 0.6), transparent);
+  animation: yakuza-speedline-move linear infinite;
+}
+
+@keyframes yakuza-speedline-move {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200vw); }
 }
 
 .yakuza-particles {
@@ -1982,336 +1653,29 @@
 
 .yakuza-particle {
   position: absolute;
-  bottom: -10px;
   border-radius: 50%;
-  background: #ffd700;
-  box-shadow: 0 0 4px rgba(255,215,0,0.8);
+  background: rgba(255, 215, 0, 0.8);
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
   animation: yakuza-particle-rise linear infinite;
 }
 
-.yakuza-blood-drips {
+@keyframes yakuza-particle-rise {
+  0%   { transform: translateY(0) scale(1); opacity: 0; }
+  10%  { opacity: 0.4; }
+  90%  { opacity: 0.2; }
+  100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
+}
+
+.yakuza-particles {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.yakuza-blood-drip {
+.yakuza-particle {
   position: absolute;
-  top: 0;
-  width: 3px;
-  background: linear-gradient(to bottom, rgba(139,0,0,0.8), rgba(139,0,0,0.2));
-  border-radius: 0 0 3px 3px;
-  animation: yakuza-blood-drip ease-out infinite;
-}
-
-.yakuza-cracks {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(45deg, transparent 48%, rgba(139,0,0,0.06) 49%, rgba(139,0,0,0.06) 51%, transparent 52%),
-    linear-gradient(-45deg, transparent 48%, rgba(139,0,0,0.06) 49%, rgba(139,0,0,0.06) 51%, transparent 52%),
-    linear-gradient(90deg, transparent 48%, rgba(139,0,0,0.04) 49%, rgba(139,0,0,0.04) 51%, transparent 51%),
-    linear-gradient(0deg, transparent 48%, rgba(139,0,0,0.04) 49%, rgba(139,0,0,0.04) 51%, transparent 51%);
-  background-size: 80px 80px, 80px 80px, 60px 60px, 60px 60px;
-  animation: yakuza-beast-pulse 3s ease-in-out infinite;
-}
-
-.yakuza-vignette {
-  position: absolute;
-  inset: 0;
-  transition: background 0.6s ease;
-  pointer-events: none;
-}
-
-/* ── Hero kanji ─────────────────────────────── */
-.yakuza-hero {
-  position: relative;
-}
-
-.yakuza-hero-kanji {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.yakuza-hero-kanji-text {
-  font-size: clamp(20rem, 50vw, 40rem);
-  font-weight: 900;
-  line-height: 1;
-  user-select: none;
-  transition: color 0.4s ease, opacity 0.4s ease;
-}
-
-.yakuza-hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── HUD ────────────────────────────────────── */
-.yakuza-hud {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 9000;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  pointer-events: auto;
-}
-
-.yakuza-hud-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 4px;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.08);
-  font-family: 'Orbitron', 'Rajdhani', sans-serif;
-  user-select: none;
-}
-
-.yakuza-hud-kanji {
-  font-size: 1.5rem;
-  line-height: 1;
-  font-weight: 700;
-}
-
-.yakuza-hud-label {
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.yakuza-hud-reading {
-  font-size: 0.6rem;
-  opacity: 0.4;
-  letter-spacing: 0.05em;
-}
-
-.yakuza-hud-resolve {
-  width: 140px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.yakuza-hud-resolve-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.55rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.yakuza-hud-resolve-track {
-  height: 4px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.yakuza-hud-resolve-fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.4s ease, background 0.3s ease;
-}
-
-.yakuza-hud-switcher {
-  display: flex;
-  gap: 4px;
-}
-
-.yakuza-hud-switch-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(0,0,0,0.5);
-  color: rgba(255,255,255,0.5);
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.yakuza-hud-switch-btn:hover {
-  background: rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.9);
-}
-
-.yakuza-hud-switch-btn.active {
-  border-color: currentColor;
-  color: #fff;
-}
-
-.yakuza-style-flash {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 9500;
-  pointer-events: none;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 3rem;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  animation: yakuza-hud-flash 0.5s ease forwards;
-  text-shadow: 0 0 30px currentColor, 0 0 60px currentColor;
-}
-
-.yakuza-style-switcher {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9000;
-  display: flex;
-  gap: 8px;
-  padding: 8px 12px;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 24px;
-}
-
-.yakuza-switch-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.6);
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.yakuza-switch-pill:hover {
-  background: rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.9);
-}
-
-.yakuza-switch-active {
-  border-color: currentColor !important;
-  color: #fff !important;
-}
-
-.yakuza-switch-label {
-  font-weight: 600;
-}
-
-.yakuza-switch-kanji-sm {
-  font-size: 1rem;
-  line-height: 1;
-  font-weight: 700;
-}
-
-/* ── Per-style body modifiers ───────────────── */
-body.yakuza-prowler {
-  --yakuza-accent: #c84bf5;
-  --yakuza-accent-rgb: 200,75,245;
-}
-
-body.yakuza-rush {
-  --yakuza-accent: #ff2d2d;
-  --yakuza-accent-rgb: 255,45,45;
-}
-
-body.yakuza-dragon {
-  --yakuza-accent: #ffd700;
-  --yakuza-accent-rgb: 255,215,0;
-}
-
-body.yakuza-beast {
-  --yakuza-accent: #8b0000;
-  --yakuza-accent-rgb: 139,0,0;
-}
-
-/* ── Per-style card/button/tag overrides ────── */
-body.yakuza-theme [data-theme="yakuza"] .card,
-body.yakuza-theme .card {
-  border-radius: var(--card-radius, 4px);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-body.yakuza-prowler .card:hover {
-  transform: translateX(4px) translateY(-2px);
-  box-shadow: 0 0 20px rgba(200,75,245,0.3);
-}
-
-body.yakuza-rush .card:hover {
-  transform: translateX(6px) translateY(-2px);
-  box-shadow: 4px 0 0 rgba(255,45,45,0.5);
-}
-
-body.yakuza-dragon .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 0 25px rgba(255,215,0,0.3), 0 4px 20px rgba(0,0,0,0.5);
-}
-
-body.yakuza-beast .card:hover {
-  transform: translateX(3px) rotate(0.5deg);
-  box-shadow: 0 0 20px rgba(139,0,0,0.5);
-}
-
-body.yakuza-prowler a[href],
-body.yakuza-prowler button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn) {
-  transition: all 0.2s ease;
-}
-
-body.yakuza-rush a[href]:hover,
-body.yakuza-rush button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
-  transform: skewX(-1deg);
-  text-shadow: 0 0 8px rgba(255,45,45,0.6);
-}
-
-body.yakuza-dragon a[href]:hover,
-body.yakuza-dragon button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
-  box-shadow: 0 0 15px rgba(255,215,0,0.4);
-}
-
-body.yakuza-beast a[href]:hover,
-body.yakuza-beast button:not(.yakuza-switch-pill):not(.yakuza-hud-switch-btn):hover {
-  animation: yakuza-beast-pulse 0.5s ease;
-}
-
-/* ── Scrollbar per style ────────────────────── */
-body.yakuza-prowler ::-webkit-scrollbar-thumb {
-  background: rgba(200,75,245,0.4);
-  border-radius: 4px;
-}
-
-body.yakuza-rush ::-webkit-scrollbar-thumb {
-  background: rgba(255,45,45,0.5);
-  border-radius: 0;
-}
-
-body.yakuza-dragon ::-webkit-scrollbar-thumb {
-  background: rgba(255,215,0,0.4);
-  border-radius: 2px;
-}
-
-body.yakuza-beast ::-webkit-scrollbar-thumb {
-  background: rgba(139,0,0,0.6);
-  border-radius: 0;
+  border-radius: 50%;
+  background: rgba(255, 215, 0, 0.8);
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
+  animation: yakuza-particle-rise linear infinite;
 }
