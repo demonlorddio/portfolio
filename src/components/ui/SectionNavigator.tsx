@@ -136,7 +136,8 @@ export default function SectionNavigator() {
   if (isHkTheme) {
     return (
       <motion.div
-        className="fixed right-4 top-1/2 -translate-y-1/2 z-40"
+        className="fixed right-4 top-1/2 z-40 hidden sm:block"
+        style={{ y: '-50%' }}
         initial={{ opacity: 0, x: 50 }}
         animate={{ opacity: isVisible || isHovered ? 1 : 0, x: 0 }}
         transition={{ duration: 0.3 }}
@@ -201,7 +202,8 @@ export default function SectionNavigator() {
   // ---- Default navigator (existing design) ----
   return (
     <motion.div
-      className="fixed right-4 top-1/2 -translate-y-1/2 z-40"
+      className="fixed right-4 top-1/2 z-40 hidden sm:block"
+      style={{ y: '-50%' }}
       initial={{ opacity: 0, x: 50 }}
       animate={{ opacity: isVisible || isHovered ? 1 : 0, x: 0 }}
       transition={{ duration: 0.3 }}

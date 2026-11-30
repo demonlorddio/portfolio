@@ -45,12 +45,12 @@ export default function GameSelector({ onMusicManagerToggle }: GameSelectorProps
   }, [isOpen]);
 
   return (
-    <div className="fixed top-4 right-4 z-[9600] flex items-center gap-2">
+    <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-[9600] flex items-center gap-2">
       {/* Music Manager toggle */}
       {onMusicManagerToggle && (
         <motion.button
           onClick={onMusicManagerToggle}
-          className="relative w-12 h-12 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:bg-[var(--color-secondary)] transition-all duration-300 overflow-hidden"
+          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:bg-[var(--color-secondary)] transition-all duration-300 overflow-hidden"
           whileHover={{ scale: 1.05, rotate: -6 }}
           whileTap={{ scale: 0.95 }}
           aria-label="Music Manager"
@@ -69,7 +69,7 @@ export default function GameSelector({ onMusicManagerToggle }: GameSelectorProps
         <motion.button
           ref={buttonRef}
           onClick={() => setIsOpen(!isOpen)}
-          className="relative group w-12 h-12 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:bg-[var(--color-secondary)] transition-all duration-300 overflow-hidden"
+          className="relative group w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:bg-[var(--color-secondary)] transition-all duration-300 overflow-hidden"
           whileHover={{ scale: 1.05, rotate: 6 }}
           whileTap={{ scale: 0.95 }}
           aria-label="Select theme"
@@ -99,7 +99,7 @@ export default function GameSelector({ onMusicManagerToggle }: GameSelectorProps
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="absolute right-0 top-full mt-3 w-72 bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-2xl glass"
+              className="absolute right-0 top-full mt-3 w-[min(18rem,calc(100vw-1.5rem))] bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-2xl glass"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">

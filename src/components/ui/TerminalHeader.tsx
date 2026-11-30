@@ -210,7 +210,7 @@ export default function TerminalHeader() {
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }} />
           </div>
           <div className="flex-1 text-center text-xs text-[var(--color-muted-foreground)] font-mono">
-            {portfolioData.terminal.username}@{portfolioData.terminal.hostname}:~\n          </div>
+            {portfolioData.terminal.username}@{portfolioData.terminal.hostname}:~          </div>
           <div className="flex gap-1">
             <button className="w-3 h-3 rounded-full bg-[var(--color-muted)] hover:bg-[var(--color-muted-foreground)]/50 transition-colors" aria-label="Minimize" />
             <button className="w-3 h-3 rounded-full bg-[var(--color-muted)] hover:bg-[var(--color-muted-foreground)]/50 transition-colors" aria-label="Maximize" />
@@ -221,7 +221,7 @@ export default function TerminalHeader() {
         {/* Terminal Content */}
         <div
           ref={containerRef}
-          className="p-4 font-mono text-sm min-h-[200px] max-h-[350px] overflow-y-auto bg-[var(--color-background)]"
+          className="p-3 sm:p-4 font-mono text-xs sm:text-sm min-h-[200px] max-h-[350px] overflow-y-auto overflow-x-hidden bg-[var(--color-background)]"
           style={{ fontFamily: '"JetBrains Mono", "Fira Code", monospace', color: 'var(--color-primary)' }}
         >
           <div className="space-y-1">
@@ -231,13 +231,13 @@ export default function TerminalHeader() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="flex gap-2 items-start"
+                className="flex gap-2 items-start min-w-0"
               >
                 <span className="text-[var(--color-muted-foreground)] whitespace-pre">
                   {line.isCommand ? `${portfolioData.terminal.username}@${portfolioData.terminal.hostname}:~${portfolioData.terminal.promptSymbol} ` : ''}
                 </span>
                 <span
-                  className={`${line.isCommand ? 'text-[var(--color-foreground)]' : ''} ${line.isOutput ? 'text-[var(--color-muted-foreground)]' : ''} whitespace-pre-wrap`}
+                  className={`${line.isCommand ? 'text-[var(--color-foreground)]' : ''} ${line.isOutput ? 'text-[var(--color-muted-foreground)]' : ''} whitespace-pre-wrap min-w-0 break-words`}
                 >
                   {line.text}
                 </span>
@@ -259,7 +259,7 @@ export default function TerminalHeader() {
                   value={userInput}
                   onChange={e => setUserInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="flex-1 bg-transparent border-none outline-none text-[var(--color-foreground)] font-mono text-sm caret-blink"
+                  className="flex-1 min-w-0 bg-transparent border-none outline-none text-[var(--color-foreground)] font-mono text-xs sm:text-sm caret-blink"
                   style={{ fontFamily: 'inherit', caretColor: 'var(--color-primary)' }}
                   autoFocus
                   spellCheck={false}

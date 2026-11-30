@@ -247,7 +247,7 @@ export default function MusicPlayer() {
       <AnimatePresence>
         {isVisible && (
           <motion.div
-            className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-2xl"
+            className="fixed inset-x-0 bottom-3 sm:bottom-4 z-50 mx-auto w-[94vw] max-w-2xl"
             initial={{ y: 80, opacity: 0, scale: 0.95 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 80, opacity: 0, scale: 0.95 }}
@@ -263,18 +263,18 @@ export default function MusicPlayer() {
               }}
             >
               {/* ── Top row: album art + info | progress + time | volume ── */}
-              <div className="flex items-center gap-3 px-4 py-2.5">
+              <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5">
                 {/* Album art + track info */}
                 <div className="flex items-center gap-2.5 min-w-0 flex-shrink">
                   {currentTrack.cover ? (
                     <img
                       src={currentTrack.cover}
                       alt={currentTrack.title}
-                      className="w-10 h-10 rounded-lg object-cover flex-shrink-0 shadow-md"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg object-cover flex-shrink-0 shadow-md"
                     />
                   ) : (
                     <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md"
                       style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))' }}
                     >
                       <Music2 className="w-5 h-5" style={{ color: 'var(--color-primary-foreground)' }} />
@@ -342,7 +342,7 @@ export default function MusicPlayer() {
                 </div>
 
                 {/* Volume */}
-                <div className="flex items-center gap-1.5 flex-shrink">
+                <div className="hidden sm:flex items-center gap-1.5 flex-shrink">
                   <button
                     onClick={toggleMute}
                     className="p-1.5 rounded-md hover:bg-white/5 transition-colors"
@@ -373,7 +373,7 @@ export default function MusicPlayer() {
               </div>
 
               {/* ── Bottom row: visualizer (osu) + controls ── */}
-              <div className="flex items-center gap-2 px-4 pb-2.5">
+              <div className="flex items-center gap-2 px-3 sm:px-4 pb-2 sm:pb-2.5">
                 {/* Visualizer — only in osu! theme */}
                 {theme.id === 'osu' && (
                   <div className="h-6 flex items-center flex-shrink">

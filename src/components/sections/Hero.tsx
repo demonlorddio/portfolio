@@ -222,7 +222,7 @@ export default function Hero() {
 
         {/* Title */}
         <motion.p
-          className={`mb-6 font-light ${isOsuTheme ? 'text-[clamp(1.125rem,2.5vw,1.5rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto' : isHkTheme ? 'font-display text-2xl md:text-3lg lg:text-4xl text-[rgba(138,180,212,0.8)] tracking-[0.2em] uppercase' : isYakuzaTheme ? `font-display text-2xl md:text-3xl lg:text-4xl uppercase tracking-[0.15em] ${yakuzaStyle === 'rush' ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]'}` : 'text-2xl md:text-3xl lg:text-4xl text-[var(--color-muted-foreground)]'}`}
+          className={`mb-6 font-light ${isOsuTheme ? 'text-[clamp(1.125rem,2.5vw,1.5rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto' : isHkTheme ? 'font-display text-2xl md:text-3xl lg:text-4xl text-[rgba(138,180,212,0.8)] tracking-[0.2em] uppercase' : isYakuzaTheme ? `font-display text-2xl md:text-3xl lg:text-4xl uppercase tracking-[0.15em] ${yakuzaStyle === 'rush' ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]'}` : 'text-2xl md:text-3xl lg:text-4xl text-[var(--color-muted-foreground)]'}`}
           style={heroTitleStyleHk ?? heroTitleStyleYz}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

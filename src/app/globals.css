@@ -2311,3 +2311,28 @@ body.yakuza-beast ::-webkit-scrollbar-thumb {
   background: rgba(139,0,0,0.6);
   border-radius: 0;
 }
+
+/* ─────────────────────────────────────────────
+   Small-screen fixed chrome adjustments
+   The theme switcher sits top-right at 12px, so the Yakuza HUD
+   is pushed below it instead of stacking underneath.
+   ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .yakuza-hud {
+    top: 68px;
+    right: 12px;
+    gap: 6px;
+  }
+
+  .yakuza-hud-resolve {
+    width: 112px;
+  }
+
+  .yakuza-hud-kanji {
+    font-size: 1.2rem;
+  }
+
+  [data-theme="hollowknight"] .hk-section-nav-text {
+    display: none;
+  }
+}

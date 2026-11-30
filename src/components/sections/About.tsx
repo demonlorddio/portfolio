@@ -50,7 +50,7 @@ export default function About() {
         >
           <div className="flex items-center justify-center gap-3 mb-4">
             {isHkTheme && <Terminal className="w-5 h-5 text-[#8AB4F8]" />}
-            <span className="font-mono text-sm uppercase tracking-[0.3em] text-[#8AB4F8]">
+            <span className={`font-mono text-sm uppercase tracking-[0.3em] ${isHkTheme ? 'text-[#8AB4F8]' : 'text-[var(--color-primary)]'}`}>
               {isHkTheme ? 'The Traveler' : portfolioData.about.title}
             </span>
           </div>

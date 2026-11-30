@@ -18,9 +18,9 @@ const sections = [
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen pb-28">
       {/* Terminal Header */}
-      <div className="px-4 py-8 max-w-6xl mx-auto w-full">
+      <div className="px-4 pt-20 pb-8 sm:pt-8 max-w-6xl mx-auto w-full">
         <TerminalHeader />
       </div>
 
