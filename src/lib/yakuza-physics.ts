@@ -18,6 +18,7 @@ export interface PhysicsBody {
   isShattered: boolean;
   fragments: HTMLElement[];
   resting: boolean;
+  isSleeping: boolean; // stay at home until dragged
 }
 
 let engine: PhysicsEngine | null = null;
@@ -45,6 +46,10 @@ const FRICTION = 0.98;
 const DRAG_FLING = 0.85;
 const FLOOR_OFFSET = 0;
 const DT_CAP = 50; // ms
+// When velocity drops below this, body is considered at rest and goes to sleep
+const REST_THRESHOLD = 15;
+// After resting for this long, lock to home (sleep)
+const SLEEP_DELAY = 600; // ms
 
 export class PhysicsEngine {
   private bodies: PhysicsBody[] = [];
@@ -55,32 +60,87 @@ export class PhysicsEngine {
   private dragOffset = { x: 0, y: 0 };
   private prevDragPos = { x: 0, y: 0 };
   private shakeTimeout: ReturnType<typeof setTimeout> | null = null;
+  // Timeout per body to transition from "settling" → "sleeping"
+  private sleepTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
   private selectables: string[] = [
     '[data-physics="true"]',
     '.yakuza-physics-body',
     '.card',
     '.skill-item',
   ];
+  // Track original user-select values to restore on deactivate
+  private originalUserSelect: Map<string, string> = new Map();
 
   activate() {
     if (this.active) return;
     this.active = true;
     this.lastTime = performance.now();
+    // Scroll to top so getBoundingClientRect() captures elements at viewport (0,0)
+    window.scrollTo(0, 0);
     this.loadBodies();
     this.bindEvents();
+    this.applySelectionBlock();
     this.loop();
     document.body.classList.add('beast');
   }
 
   deactivate() {
     this.active = false;
+    // Clear all sleep timers
+    for (const t of this.sleepTimers.values()) clearTimeout(t);
+    this.sleepTimers.clear();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
     this.unbindEvents();
+    this.removeSelectionBlock();
     this.restoreBodies();
     document.body.classList.remove('beast');
+  }
+
+  // Block text selection across the whole document during beast mode
+  private applySelectionBlock() {
+    const styleId = 'yakuza-beast-selection-block';
+    if (document.getElementById(styleId)) return;
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = `
+      body.beast * {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+      }
+      body.beast input,
+      body.beast textarea,
+      body.beast [contenteditable="true"] {
+        -webkit-user-select: text !important;
+        -moz-user-select: text !important;
+        -ms-user-select: text !important;
+        user-select: text !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Block copy / cut / select events at the document level
+    const blockCopy = (e: Event) => e.preventDefault();
+    document.addEventListener('copy', blockCopy, true);
+    document.addEventListener('cut', blockCopy, true);
+    document.addEventListener('selectstart', blockCopy, true);
+    (document as any)._yakuzaBlockCopy = blockCopy;
+  }
+
+  private removeSelectionBlock() {
+    const el = document.getElementById('yakuza-beast-selection-block');
+    el?.remove();
+    const blockCopy = (document as any)._yakuzaBlockCopy;
+    if (blockCopy) {
+      document.removeEventListener('copy', blockCopy, true);
+      document.removeEventListener('cut', blockCopy, true);
+      document.removeEventListener('selectstart', blockCopy, true);
+      delete (document as any)._yakuzaBlockCopy;
+    }
   }
 
   private loadBodies() {
@@ -125,6 +185,7 @@ export class PhysicsEngine {
         isShattered: false,
         fragments: [],
         resting: false,
+        isSleeping: true, // start sleeping — won't fall until dragged
       });
     }
 
@@ -150,6 +211,8 @@ export class PhysicsEngine {
         frag.remove();
       }
       body.fragments = [];
+      body.isSleeping = true;
+      body.resting = false;
     }
     this.bodies = [];
   }
@@ -176,7 +239,11 @@ export class PhysicsEngine {
     if (!this.active) return;
     const body = this.findBodyAt(e.clientX, e.clientY);
     if (body) {
+      e.preventDefault();
+      e.stopPropagation();
       this.dragged = body;
+      // Wake sleeping bodies on grab
+      body.isSleeping = false;
       this.dragOffset.x = e.clientX - body.x;
       this.dragOffset.y = e.clientY - body.y;
       this.prevDragPos = { x: e.clientX, y: e.clientY };
@@ -184,6 +251,9 @@ export class PhysicsEngine {
       body.vx = 0;
       body.vy = 0;
       body.vRotation = 0;
+      // Cancel any pending sleep timer
+      const timer = this.sleepTimers.get(body.id);
+      if (timer) { clearTimeout(timer); this.sleepTimers.delete(body.id); }
     }
   };
 
@@ -200,6 +270,7 @@ export class PhysicsEngine {
     this.dragged.vx = vx;
     this.dragged.vy = vy;
     this.dragged.vRotation = vx * 0.5;
+    this.dragged.resting = false;
     this.dragged = null;
   };
 
@@ -210,10 +281,14 @@ export class PhysicsEngine {
     if (body) {
       e.preventDefault();
       this.dragged = body;
+      body.isSleeping = false;
       this.dragOffset.x = touch.clientX - body.x;
       this.dragOffset.y = touch.clientY - body.y;
       this.prevDragPos = { x: touch.clientX, y: touch.clientY };
       body.resting = false;
+      // Cancel pending sleep
+      const timer = this.sleepTimers.get(body.id);
+      if (timer) { clearTimeout(timer); this.sleepTimers.delete(body.id); }
     }
   };
 
@@ -255,7 +330,19 @@ export class PhysicsEngine {
 
     for (const body of this.bodies) {
       if (body.isShattered) continue;
-      if (body === this.dragged) continue;
+      // Sleeping bodies get pointer-events:none so they don't block HUD clicks.
+      // Awake/dragged bodies get pointer-events:auto to be draggable.
+      body.el.style.pointerEvents = body.isSleeping ? 'none' : 'auto';
+      if (body === this.dragged) {
+        // While dragging, keep transform synced to mouse
+        body.el.style.transform = `translate(${body.x - body.homeX}px, ${body.y - body.homeY}px) rotate(${body.rotation}deg)`;
+        continue;
+      }
+      if (body.isSleeping) {
+        // Stay exactly at home, no physics
+        body.el.style.transform = 'translate(0,0) rotate(0deg)';
+        continue;
+      }
 
       // Gravity
       body.vy += GRAVITY * dt;
@@ -285,9 +372,23 @@ export class PhysicsEngine {
           this.shatter(body, impactVel);
           this.triggerShake(impactVel > 500 ? 12 : 6);
         }
-        if (Math.abs(body.vy) < 20) {
+        // Check if body has settled enough to sleep
+        if (Math.abs(body.vy) < REST_THRESHOLD && Math.abs(body.vx) < REST_THRESHOLD && Math.abs(body.vRotation) < 1) {
           body.vy = 0;
+          body.vx = 0;
+          body.vRotation = 0;
           body.resting = true;
+          // Schedule sleep so it doesn't instantly lock (gives a brief settling window)
+          const existing = this.sleepTimers.get(body.id);
+          if (existing) clearTimeout(existing);
+          const timer = setTimeout(() => {
+            if (body.resting && !this.dragged) {
+              body.isSleeping = true;
+              body.el.style.transform = 'translate(0,0) rotate(0deg)';
+            }
+            this.sleepTimers.delete(body.id);
+          }, SLEEP_DELAY);
+          this.sleepTimers.set(body.id, timer);
         }
       }
       if (body.y <= ceilY) {
@@ -312,6 +413,9 @@ export class PhysicsEngine {
 
   private shatter(body: PhysicsBody, impactVel: number) {
     body.isShattered = true;
+    // Cancel any pending sleep
+    const timer = this.sleepTimers.get(body.id);
+    if (timer) { clearTimeout(timer); this.sleepTimers.delete(body.id); }
     const fragCount = 6 + Math.floor(Math.random() * 7); // 6–12
     const color = body.el.style.backgroundColor || '#ff0000';
 
@@ -353,10 +457,17 @@ export class PhysicsEngine {
   }
 
   private regenerate(body: PhysicsBody) {
-    // Show original
+    // Remove any fragments still lingering
+    for (const frag of body.fragments) {
+      frag.remove();
+    }
+    body.fragments = [];
+
+    // Show original back at home
     body.el.style.opacity = '';
     body.el.style.pointerEvents = '';
     body.isShattered = false;
+    body.isSleeping = false;
     body.resting = false;
     body.x = body.homeX;
     body.y = body.homeY;
@@ -368,14 +479,18 @@ export class PhysicsEngine {
 
     // Flash-bright snap-back animation
     body.el.animate([
-      { transform: `translate(${body.x - body.homeX}px, ${body.y - body.homeY}px) scale(0.3)`, opacity: 0, filter: 'blur(8px)' },
-      { transform: `translate(${body.x - body.homeX}px, ${body.y - body.homeY}px) scale(1.15)`, opacity: 1, filter: 'blur(0px)', offset: 0.7 },
-      { transform: `translate(${body.x - body.homeX}px, ${body.y - body.homeY}px) scale(1)`, opacity: 1, filter: 'blur(0px)' },
+      { transform: 'translate(0,0) scale(0.3)', opacity: 0, filter: 'blur(8px)' },
+      { transform: 'translate(0,0) scale(1.15)', opacity: 1, filter: 'blur(0px)', offset: 0.7 },
+      { transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
     ], {
       duration: 400,
       easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       fill: 'forwards',
-    });
+    }).onfinish = () => {
+      // After snap-back, sleep so it stays put
+      body.isSleeping = true;
+      body.el.style.transform = 'translate(0,0) rotate(0deg)';
+    };
   }
 
   private triggerShake(intensity: number) {

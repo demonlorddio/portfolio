@@ -11,13 +11,11 @@ import { YakuzaStyles } from '@/data/yakuza-styles';
 type TrailPoint = { id: number; x: number; y: number };
 
 // ─── Grimmchild sprite sheets ──────────────────────────────────
-// dw = desired display width (px) on screen; height is computed from frame aspect ratio
 const GRIM = {
   idle: { src: '/hollow-knight/grimmchild-anim/idle.png', cols: 6, cw: 230, ch: 245, dw: 100 },
   fly:  { src: '/hollow-knight/grimmchild-anim/fly.png',  cols: 6, cw: 220, ch: 245, dw: 100 },
   turn: { src: '/hollow-knight/grimmchild-anim/turn.png', cols: 2, cw: 232, ch: 252, dw: 100 },
 } as const;
-// Follower offset from cursor center (px) — positive x = right, positive y = down
 const GRIM_OFFSET = { x: -65, y: 65 };
 type GrimRow = keyof typeof GRIM;
 
@@ -25,7 +23,7 @@ export default function CustomCursor() {
   const [cursorVisible, setCursorVisible] = useState(true);
   const [isClicking, setIsClicking] = useState(false);
 
-  // HK: ALL refs, zero setState
+  // ALL refs, zero setState
   const cursorRef = useRef<HTMLDivElement>(null);
   const followerRef = useRef<HTMLDivElement>(null);
   const followerInnerRef = useRef<HTMLDivElement>(null);
@@ -33,8 +31,13 @@ export default function CustomCursor() {
   const followerXY = useRef({ x: -999, y: -999 });
   const rafRef = useRef<number>(0);
   const animRef = useRef({
-    row: 'idle' as GrimRow, frame: 0, flipX: false,
-    prevX: 0, velocity: 0, turnTimer: 0, lastFrameAt: 0,
+    row: 'idle' as GrimRow,
+    frame: 0,
+    flipX: false,
+    prevX: 0,
+    velocity: 0,
+    turnTimer: 0,
+    lastFrameAt: 0,
   });
 
   const { theme } = useTheme();
@@ -44,16 +47,20 @@ export default function CustomCursor() {
   const { yakuzaStyle } = useYakuzaStyle();
   const yakuzaCfg = isYakuza ? (YakuzaStyles.find(s => s.id === yakuzaStyle) ?? YakuzaStyles[0]) : null;
 
+  // Mousemove - just store, no setState
   const onMove = useCallback((e: MouseEvent) => {
     mouseRef.current = { x: e.clientX, y: e.clientY };
   }, []);
+
   const onDown = useCallback(() => setIsClicking(true), []);
   const onUp = useCallback(() => setIsClicking(false), []);
-  const onEnter = useCallback(() => setCursorVisible(true), []);
-  const onLeave = useCallback(() => setCursorVisible(false), []);
+  // onEnter/onLeave no longer use setState to avoid loops
+  const onEnter = useCallback(() => {}, []);
+  const onLeave = useCallback(() => {}, []);
 
   useEffect(() => {
-    if (!portfolioData.effects.customCursorEnabled) return;
+    // Note: custom cursor state managed externally via portfolioData.effects
+    // onEnter/onLeave are no-ops to prevent infinite loops
 
     const loop = (now: number) => {
       const mx = mouseRef.current.x;
@@ -86,10 +93,12 @@ export default function CustomCursor() {
         // Direction → turn
         if (a.turnTimer <= 0) {
           if (dx < -0.5 && !a.flipX) {
-            a.flipX = true; a.turnTimer = GRIM.turn.cols;
+            a.flipX = true;
+            a.turnTimer = GRIM.turn.cols;
             a.frame = GRIM.turn.cols - 1;
           } else if (dx > 0.5 && a.flipX) {
-            a.flipX = false; a.turnTimer = GRIM.turn.cols;
+            a.flipX = false;
+            a.turnTimer = GRIM.turn.cols;
             a.frame = 0;
           }
         }
@@ -135,25 +144,59 @@ export default function CustomCursor() {
 
       rafRef.current = requestAnimationFrame(loop);
     };
+
     rafRef.current = requestAnimationFrame(loop);
 
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mousedown', onDown);
     document.addEventListener('mouseup', onUp);
-    document.addEventListener('mouseenter', onEnter);
-    document.addEventListener('mouseleave', onLeave);
+    // onEnter/onLeave listeners removed — no setState calls
 
     return () => {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('mouseup', onUp);
-      document.removeEventListener('mouseenter', onEnter);
-      document.removeEventListener('mouseleave', onLeave);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [isHK, onMove, onDown, onUp, onEnter, onLeave]);
+  }, [isHK, onMove, onDown, onUp]);
 
   if (!portfolioData.effects.customCursorEnabled) return null;
+
+  // Build the cursor UI
+  const cursorElement = isHK && (
+    <div ref={cursorRef}
+      className="custom-cursor-layer fixed pointer-events-none z-[9999]"
+      style={{
+        left: 0, top: 0,
+        width: 28, height: 36,
+        opacity: cursorVisible ? 1 : 0,
+        backgroundImage: "url('/hollow-knight/cursor.png')",
+        backgroundSize: 'contain', backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat', imageRendering: 'pixelated',
+        filter: 'drop-shadow(0 0 4px rgba(232,99,42,0.9))',
+      }} />
+  );
+
+  const nonHkCursor = !isHK && <NonHKCursor cursorVisible={cursorVisible} isClicking={isClicking}
+    isOsu={isOsu} isYakuza={isYakuza} yakuzaCfg={yakuzaCfg} />;
+
+  const followerElement = isHK && (
+    <div ref={followerRef}
+      className="custom-cursor-layer fixed pointer-events-none z-[9998]"
+      style={{ left: 0, top: 0, opacity: cursorVisible ? 0.7 : 0 }}>
+      <div ref={followerInnerRef} style={{
+        width: GRIM.idle.dw,
+        height: Math.round(GRIM.idle.ch * GRIM.idle.dw / GRIM.idle.cw),
+        backgroundImage: `url('${GRIM.idle.src}')`,
+        backgroundSize: `${GRIM.idle.dw * GRIM.idle.cols}px ${Math.round(GRIM.idle.ch * GRIM.idle.dw / GRIM.idle.cw)}px`,
+        backgroundPosition: '0px 0px',
+        backgroundRepeat: 'no-repeat', imageRendering: 'pixelated',
+        filter: 'brightness(1.2) drop-shadow(0 0 20px rgba(232,99,42,0.9)) drop-shadow(0 0 40px rgba(255,136,68,0.6))',
+      }} />
+    </div>
+  );
+
+  const nonHkFollower = !isHK && <NonHKFollower cursorVisible={cursorVisible} isOsu={isOsu} />;
 
   return (
     <>
@@ -163,46 +206,10 @@ export default function CustomCursor() {
         @media(pointer:coarse){*{cursor:auto!important}.custom-cursor-layer{display:none!important}}
       `}</style>
 
-      {/* ═══ HK CURSOR: nail cursor.png ═══ */}
-      {isHK && (
-        <div ref={cursorRef}
-          className="custom-cursor-layer fixed pointer-events-none z-[9999]"
-          style={{
-            left: 0, top: 0,
-            width: 28, height: 36,
-            opacity: cursorVisible ? 1 : 0,
-            backgroundImage: "url('/hollow-knight/cursor.png')",
-            backgroundSize: 'contain', backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat', imageRendering: 'pixelated',
-            filter: 'drop-shadow(0 0 4px rgba(232,99,42,0.9))',
-          }} />
-      )}
-
-      {/* ═══ NON-HK CURSORS ═══ */}
-      {!isHK && <NonHKCursor cursorVisible={cursorVisible} isClicking={isClicking}
-        isOsu={isOsu} isYakuza={isYakuza} yakuzaCfg={yakuzaCfg} />}
-
-      {/* ═══ FOLLOWER: all themes ═══ */}
-      {isHK && (
-        /* HK: Grimmchild animated sprite */
-        <div ref={followerRef}
-          className="custom-cursor-layer fixed pointer-events-none z-[9998]"
-          style={{ left: 0, top: 0, opacity: cursorVisible ? 0.7 : 0 }}>
-          <div ref={followerInnerRef} style={{
-            width: GRIM.idle.dw,
-            height: Math.round(GRIM.idle.ch * GRIM.idle.dw / GRIM.idle.cw),
-            backgroundImage: `url('${GRIM.idle.src}')`,
-            backgroundSize: `${GRIM.idle.dw * GRIM.idle.cols}px ${Math.round(GRIM.idle.ch * GRIM.idle.dw / GRIM.idle.cw)}px`,
-            backgroundPosition: '0px 0px',
-            backgroundRepeat: 'no-repeat', imageRendering: 'pixelated',
-            filter: 'brightness(1.2) drop-shadow(0 0 20px rgba(232,99,42,0.9)) drop-shadow(0 0 40px rgba(255,136,68,0.6))',
-          }} />
-        </div>
-      )}
-
-      {!isHK && (
-        <NonHKFollower cursorVisible={cursorVisible} isOsu={isOsu} />
-      )}
+      {cursorElement}
+      {nonHkCursor}
+      {followerElement}
+      {nonHkFollower}
     </>
   );
 }

@@ -73,12 +73,70 @@ export default function Hero() {
 
   const heroAnim = getHeroAnimation();
 
+  // Hero name style - hk theme
+  const heroNameStyleHk = isHkTheme
+    ? { textShadow: '0 0 30px rgba(138,180,212,0.5), 0 0 60px rgba(138,180,212,0.2)', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }
+    : undefined;
+
+  // Hero name style - yakuza theme
+  const heroNameStyleYz = isYakuzaTheme
+    ? {
+        fontFamily: 'var(--font-orbitron, monospace)',
+        textShadow:
+          yakuzaStyle === 'prowler' ? '0 0 20px rgba(200,75,245,0.5), 0 0 40px rgba(200,75,245,0.2)' :
+          yakuzaStyle === 'rush' ? '0 0 20px rgba(255,45,45,0.6), 0 0 40px rgba(255,45,45,0.3)' :
+          yakuzaStyle === 'dragon' ? '0 0 20px rgba(255,215,0,0.6), 0 0 40px rgba(255,215,0,0.3)' :
+          '0 0 20px rgba(255,0,0,0.6), 0 0 40px rgba(255,0,0,0.3)',
+        letterSpacing: yakuzaStyle === 'rush' ? '0.05em' : '0.02em',
+      }
+    : undefined;
+
+  // Hero title style - hk theme
+  const heroTitleStyleHk = isHkTheme
+    ? { fontFamily: 'var(--font-display)', letterSpacing: '0.2em' }
+    : undefined;
+
+  // Hero title style - yakuza theme
+  const heroTitleStyleYz = isYakuzaTheme
+    ? {
+        fontFamily: 'var(--font-orbitron, monospace)',
+        letterSpacing: '0.15em',
+        textShadow:
+          yakuzaStyle === 'prowler' ? '0 0 10px rgba(200,75,245,0.4)' :
+          yakuzaStyle === 'rush' ? '0 0 10px rgba(255,45,45,0.5)' :
+          yakuzaStyle === 'dragon' ? '0 0 10px rgba(255,215,0,0.5)' :
+          '0 0 10px rgba(255,0,0,0.5)',
+      }
+    : undefined;
+
+  // CTA button class name
+  let ctaClassName: string;
+  if (isOsuTheme) {
+    ctaClassName = 'rounded-full font-display font-semibold bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:shadow-[0_0_50px_rgba(242,24,57,0.8)] border-none cta-button';
+  } else if (isHkTheme) {
+    ctaClassName = 'font-display uppercase tracking-[0.15em] bg-[rgba(138,180,212,0.12)] text-[var(--color-primary)] border border-[rgba(138,180,212,0.4)] hover:bg-[rgba(138,180,212,0.22)] hover:shadow-[0_0_30px_rgba(138,180,212,0.3)] rounded-none';
+  } else if (isYakuzaTheme) {
+    if (yakuzaStyle === 'rush') {
+      ctaClassName = 'font-display uppercase tracking-[0.15em] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] border-none rounded-none skew-x-[-2deg]';
+    } else if (yakuzaStyle === 'dragon') {
+      ctaClassName = 'bg-transparent text-[var(--color-primary)] border-2 border-[var(--color-primary)] hover:bg-[rgba(255,215,0,0.1)]';
+    } else if (yakuzaStyle === 'beast') {
+      ctaClassName = 'bg-[var(--color-accent)] text-[var(--color-background)] border-none rounded-none font-bold';
+    } else {
+      ctaClassName = 'bg-transparent text-[var(--color-primary)] border border-[var(--color-primary)] hover:bg-[rgba(200,75,245,0.1)]';
+    }
+  } else {
+    ctaClassName = 'font-mono bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary)]/90 hover:shadow-[0_0_30px_var(--color-primary)] border border-[var(--color-primary)]/30';
+  }
+
+  // CTA transform and text shadow
+  const ctaTransform = isYakuzaTheme && yakuzaStyle === 'rush' ? 'skewX(-2deg)' : '';
+  const ctaTextShadow = isYakuzaTheme && yakuzaStyle === 'dragon' ? '0 0 10px rgba(255,215,0,0.5)' : '';
+
   return (
     <section
       id="hero"
-      className={`relative flex flex-col items-center justify-center px-4 pt-8 pb-16 overflow-hidden ${
-        isOsuTheme ? 'min-h-screen' : 'min-h-[calc(100vh-400px)]'
-      } ${isYakuzaTheme ? 'yakuza-hero' : ''}`}
+      className={`relative flex flex-col items-center justify-center px-4 pt-8 pb-16 overflow-hidden ${isOsuTheme ? 'min-h-screen' : 'min-h-[calc(100vh-400px)]'} ${isYakuzaTheme ? 'yakuza-hero' : ''}`}
     >
       {/* Yakuza hero kanji background */}
       {isYakuzaTheme && (
@@ -153,30 +211,8 @@ export default function Hero() {
       >
         {/* Name */}
         <motion.h1
-          className={`mb-4 tracking-tight font-bold ${
-            isOsuTheme
-              ? 'font-display text-[clamp(3rem,8vw,6rem)] text-[var(--color-foreground)] drop-shadow-[0_0_40px_rgba(242,24,57,0.7)]'
-              : isHkTheme
-              ? 'font-display text-5xl md:text-7xl lg:text-8xl text-[var(--color-foreground)]'
-              : isYakuzaTheme
-              ? 'font-display text-5xl md:text-7xl lg:text-8xl uppercase tracking-[0.05em]'
-              : 'font-mono text-5xl md:text-7xl lg:text-8xl text-[var(--color-foreground)]'
-          }`}
-          style={
-            isHkTheme
-              ? { textShadow: '0 0 30px rgba(138,180,212,0.5), 0 0 60px rgba(138,180,212,0.2)', fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }
-              : isYakuzaTheme
-              ? {
-                  fontFamily: 'var(--font-orbitron, monospace)',
-                  textShadow:
-                    yakuzaStyle === 'prowler' ? '0 0 20px rgba(200,75,245,0.5), 0 0 40px rgba(200,75,245,0.2)' :
-                    yakuzaStyle === 'rush' ? '0 0 20px rgba(255,45,45,0.6), 0 0 40px rgba(255,45,45,0.3)' :
-                    yakuzaStyle === 'dragon' ? '0 0 20px rgba(255,215,0,0.6), 0 0 40px rgba(255,215,0,0.3)' :
-                    '0 0 20px rgba(255,0,0,0.6), 0 0 40px rgba(255,0,0,0.3)',
-                  letterSpacing: yakuzaStyle === 'rush' ? '0.05em' : '0.02em',
-                }
-              : undefined
-          }
+          className={`mb-4 tracking-tight font-bold ${isOsuTheme ? 'font-display text-[clamp(3rem,8vw,6rem)] text-[var(--color-foreground)] drop-shadow-[0_0_40px_rgba(242,24,57,0.7)]' : isHkTheme ? 'font-display text-5xl md:text-7xl lg:text-8xl text-[var(--color-foreground)]' : isYakuzaTheme ? 'font-display text-5xl md:text-7xl lg:text-8xl uppercase tracking-[0.05em]' : 'font-mono text-5xl md:text-7xl lg:text-8xl text-[var(--color-foreground)]'}`}
+          style={heroNameStyleHk ?? heroNameStyleYz}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: getHeroDelay() + 0.2 }}
@@ -186,32 +222,8 @@ export default function Hero() {
 
         {/* Title */}
         <motion.p
-          className={`mb-6 font-light ${
-            isOsuTheme
-              ? 'text-[clamp(1.125rem,2.5vw,1.5rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto'
-              : isHkTheme
-              ? 'font-display text-2xl md:text-3xl lg:text-4xl text-[rgba(138,180,212,0.8)] tracking-[0.2em] uppercase'
-              : isYakuzaTheme
-              ? `font-display text-2xl md:text-3xl lg:text-4xl uppercase tracking-[0.15em] ${
-                  yakuzaStyle === 'rush' ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]'
-                }`
-              : 'text-2xl md:text-3xl lg:text-4xl text-[var(--color-muted-foreground)]'
-          }`}
-          style={
-            isHkTheme
-              ? { fontFamily: 'var(--font-display)', letterSpacing: '0.2em' }
-              : isYakuzaTheme
-              ? {
-                  fontFamily: 'var(--font-orbitron, monospace)',
-                  letterSpacing: '0.15em',
-                  textShadow:
-                    yakuzaStyle === 'prowler' ? '0 0 10px rgba(200,75,245,0.4)' :
-                    yakuzaStyle === 'rush' ? '0 0 10px rgba(255,45,45,0.5)' :
-                    yakuzaStyle === 'dragon' ? '0 0 10px rgba(255,215,0,0.5)' :
-                    '0 0 10px rgba(255,0,0,0.5)',
-                }
-              : undefined
-          }
+          className={`mb-6 font-light ${isOsuTheme ? 'text-[clamp(1.125rem,2.5vw,1.5rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto' : isHkTheme ? 'font-display text-2xl md:text-3lg lg:text-4xl text-[rgba(138,180,212,0.8)] tracking-[0.2em] uppercase' : isYakuzaTheme ? `font-display text-2xl md:text-3xl lg:text-4xl uppercase tracking-[0.15em] ${yakuzaStyle === 'rush' ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]'}` : 'text-2xl md:text-3xl lg:text-4xl text-[var(--color-muted-foreground)]'}`}
+          style={heroTitleStyleHk ?? heroTitleStyleYz}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: getHeroDelay() + 0.4 }}
@@ -239,11 +251,7 @@ export default function Hero() {
         {isYakuzaTheme && (
           <motion.p
             className="mb-8 text-base md:text-lg max-w-xl mx-auto font-mono"
-            style={{
-              color: 'var(--color-muted-foreground)',
-              opacity: 0.7,
-              fontStyle: 'italic',
-            }}
+            style={{ color: 'var(--color-muted-foreground)', opacity: 0.7, fontStyle: 'italic' }}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: getHeroDelay() + 0.5 }}
@@ -255,13 +263,7 @@ export default function Hero() {
         {/* Tagline (non-Yakuza) */}
         {!isYakuzaTheme && (
           <motion.p
-            className={`mb-10 leading-relaxed ${
-              isOsuTheme
-                ? 'text-[clamp(1rem,2vw,1.25rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto'
-                : isHkTheme
-                ? 'font-sans text-lg text-[rgba(200,200,212,0.7)] max-w-2xl mx-auto'
-                : 'text-lg md:text-xl text-[var(--color-muted-foreground)] max-w-2xl mx-auto'
-            }`}
+            className={`mb-10 leading-relaxed ${isOsuTheme ? 'text-[clamp(1rem,2vw,1.25rem)] text-[var(--color-muted-foreground)] max-w-2xl mx-auto' : isHkTheme ? 'font-sans text-lg text-[rgba(200,200,212,0.7)] max-w-2xl mx-auto' : 'text-lg md:text-xl text-[var(--color-muted-foreground)] max-w-2xl mx-auto'}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: isOsuTheme ? 1.0 : 0.6 }}
@@ -273,30 +275,8 @@ export default function Hero() {
         {/* CTA Button */}
         <motion.a
           href={portfolioData.hero.ctaLink}
-          className={`inline-flex items-center gap-2 px-8 py-4 font-medium text-lg transition-all duration-300 hover:scale-105 ${
-            isOsuTheme
-              ? 'rounded-full font-display font-semibold bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:shadow-[0_0_50px_rgba(242,24,57,0.8)] border-none cta-button'
-              : isHkTheme
-              ? 'font-display uppercase tracking-[0.15em] bg-[rgba(138,180,212,0.12)] text-[var(--color-primary)] border border-[rgba(138,180,212,0.4)] hover:bg-[rgba(138,180,212,0.22)] hover:shadow-[0_0_30px_rgba(138,180,212,0.3)] rounded-none'
-              : isYakuzaTheme
-              ? `font-display uppercase tracking-[0.15em] ${
-                  yakuzaStyle === 'rush'
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)] border-none rounded-none skew-x-[-2deg]'
-                    : yakuzaStyle === 'dragon'
-                    ? 'bg-transparent text-[var(--color-primary)] border-2 border-[var(--color-primary)] hover:bg-[rgba(255,215,0,0.1)]'
-                    : yakuzaStyle === 'beast'
-                    ? 'bg-[var(--color-accent)] text-[var(--color-background)] border-none rounded-none font-bold'
-                    : 'bg-transparent text-[var(--color-primary)] border border-[var(--color-primary)] hover:bg-[rgba(200,75,245,0.1)]'
-                }`
-              : 'font-mono bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary)]/90 hover:shadow-[0_0_30px_var(--color-primary)] border border-[var(--color-primary)]/30'
-          }`}
-          style={
-            isYakuzaTheme && yakuzaStyle === 'rush'
-              ? { transform: 'skewX(-2deg)', boxShadow: '6px 0 0 var(--color-primary)' }
-              : isYakuzaTheme && yakuzaStyle === 'dragon'
-              ? { textShadow: '0 0 10px rgba(255,215,0,0.5)' }
-              : undefined
-          }
+          className={ctaClassName}
+          style={{ transform: ctaTransform ? ctaTransform : undefined, textShadow: ctaTextShadow ? ctaTextShadow : undefined }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: getHeroDelay() + 0.8 }}
@@ -341,9 +321,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <motion.div
-        className={`absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 ${
-          isOsuTheme ? 'text-[var(--color-muted-foreground)]/60' : isHkTheme ? 'text-[rgba(138,180,212,0.5)]' : isYakuzaTheme ? 'text-[var(--color-muted-foreground)]/40' : 'text-[var(--color-muted-foreground)]'
-        }`}
+        className={`absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 ${isOsuTheme ? 'text-[var(--color-muted-foreground)]/60' : isHkTheme ? 'text-[rgba(138,180,212,0.5)]' : isYakuzaTheme ? 'text-[var(--color-muted-foreground)]/40' : 'text-[var(--color-muted-foreground)]'}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: getHeroDelay() + 1.2 }}
@@ -353,36 +331,6 @@ export default function Hero() {
           Scroll
         </span>
       </motion.div>
-
-      {/* Floating code snippets (only for non-osu, non-yakuza themes) */}
-      {!isOsuTheme && !isYakuzaTheme && !isHkTheme && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          {[
-            'const portfolio = () => <Hero />;',
-            'console.log("Welcome!");',
-            'git commit -m "feat: add magic"',
-            'npm run deploy -- --prod',
-            'docker build -t portfolio .',
-            'SELECT * FROM projects;',
-          ].map((snippet, i) => (
-            <motion.div
-              key={i}
-              className="absolute font-mono text-xs whitespace-nowrap select-none"
-              style={{
-                left: `${10 + Math.random() * 80}%`,
-                top: `${15 + Math.random() * 70}%`,
-                color: 'var(--color-primary)',
-                opacity: 0.2,
-              }}
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: [0, 0.3, 0], scale: [0.5, 1, 0.5] }}
-              transition={{ duration: 8 + Math.random() * 4, repeat: Infinity, delay: Math.random() * 3 }}
-            >
-              {snippet}
-            </motion.div>
-          ))}
-        </div>
-      )}
     </section>
   );
 }

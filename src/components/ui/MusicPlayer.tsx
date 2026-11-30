@@ -209,7 +209,7 @@ export default function MusicPlayer() {
     if (isPlaying) {
       audioRef.current.play().catch(() => setIsPlaying(false));
     }
-  }, [currentTrackIndex]);
+  }, [currentTrackIndex, currentTrack?.src]);
 
   const handleProgressClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!audioRef.current || !progressRef.current) return;

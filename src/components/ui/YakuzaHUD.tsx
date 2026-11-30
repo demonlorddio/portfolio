@@ -37,6 +37,11 @@ export default function YakuzaHUD({ style, onSwitch, isBeastMode }: YakuzaHUDPro
     if (themeId !== 'yakuza') return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Never hijack typing or browser/OS shortcuts
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       const key = e.key.toUpperCase();
       if (key === 'P' || key === 'R' || key === 'D' || key === 'B') {
         const targetStyle = YakuzaStyles.find((s) => s.key === key);

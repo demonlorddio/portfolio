@@ -18,7 +18,6 @@ export default function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
   const { theme } = useTheme();
 
@@ -43,18 +42,9 @@ export default function ParticleBackground() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const resize = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-      setCanvasSize({ width, height });
+    const particlesLocalRef = particlesRef;
 
-      // Recreate particles on resize
-      particlesRef.current = createParticles(width, height);
-    };
-
-    const createParticles = (width: number, height: number): Particle[] => {
+    const createParticles = (width: number, height: number) => {
       const count = Math.min(100, Math.floor((width * height) / 15000));
       const colors = theme.effects.particleColors;
 
@@ -69,14 +59,13 @@ export default function ParticleBackground() {
       }));
     };
 
-    particlesRef.current = createParticles(window.innerWidth, window.innerHeight);
+    particlesLocalRef.current = createParticles(window.innerWidth, window.innerHeight);
 
     const connectParticles = (ctx: CanvasRenderingContext2D, particles: Particle[], width: number, height: number) => {
       const maxDistance = 120;
-      const mouseX = width / 2; // Could track actual mouse position
+      const mouseX = width / 2;
       const mouseY = height / 2;
 
-      // Use theme primary color for connections
       const primaryColor = theme.colors.primary;
 
       for (let i = 0; i < particles.length; i++) {
@@ -96,10 +85,9 @@ export default function ParticleBackground() {
           }
         }
 
-        // Connection to mouse
         const mouseDx = particles[i].x - mouseX;
         const mouseDy = particles[i].y - mouseY;
-        const mouseDistance = Math.sqrt(mouseDx * mouseDx + mouseDy * mouseDy);
+        const mouseDistance = Math.sqrt(mouseDx * mouseDx + mouseDy * mouseY);
 
         if (mouseDistance < 200) {
           const opacity = (1 - mouseDistance / 200) * 0.2 * theme.effects.glowIntensity;
@@ -127,30 +115,26 @@ export default function ParticleBackground() {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const { width, height } = canvasSize;
+      const width = canvas.width;
+      const height = canvas.height;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update and draw particles
-      particlesRef.current.forEach((particle) => {
-        // Update position
+      particlesLocalRef.current.forEach((particle) => {
         particle.x += particle.vx;
         particle.y += particle.vy;
 
-        // Wrap around edges
         if (particle.x < 0) particle.x = width;
         if (particle.x > width) particle.x = 0;
         if (particle.y < 0) particle.y = height;
         if (particle.y > height) particle.y = 0;
 
-        // Draw particle
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         const particleRgba = hexToRgba(particle.color, particle.opacity);
         ctx.fillStyle = particleRgba;
         ctx.fill();
 
-        // Glow effect
         ctx.shadowColor = particle.color;
         ctx.shadowBlur = 10 * theme.effects.glowIntensity;
         ctx.beginPath();
@@ -161,10 +145,16 @@ export default function ParticleBackground() {
         ctx.shadowBlur = 0;
       });
 
-      // Draw connections
-      connectParticles(ctx, particlesRef.current, width, height);
+      connectParticles(ctx, particlesLocalRef.current, width, height);
 
       animationRef.current = requestAnimationFrame(animate);
+    };
+
+    const resize = () => {
+      if (canvasRef.current) {
+        canvasRef.current.width = window.innerWidth;
+        canvasRef.current.height = window.innerHeight;
+      }
     };
 
     resize();
@@ -176,7 +166,7 @@ export default function ParticleBackground() {
       window.removeEventListener('resize', resize);
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [canvasSize, reducedMotion, theme]);
+  }, [reducedMotion, theme]);
 
   if (!portfolioData.effects.particlesEnabled) return null;
 

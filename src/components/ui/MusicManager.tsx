@@ -214,7 +214,7 @@ export default function MusicManager({ isOpen, onClose, onTracksChange }: MusicM
         <>
           {/* Backdrop */}
           <motion.div
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[9700] bg-black/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -223,7 +223,7 @@ export default function MusicManager({ isOpen, onClose, onTracksChange }: MusicM
 
           {/* Panel */}
           <motion.div
-            className="fixed right-4 top-20 z-50 w-[420px] max-w-[92vw] rounded-2xl overflow-hidden shadow-2xl"
+            className="fixed right-4 top-20 z-[9700] w-[420px] max-w-[92vw] rounded-2xl overflow-hidden shadow-2xl"
             style={{
               background: theme.id === 'osu'
                 ? 'linear-gradient(135deg, rgba(37,10,18,0.97) 0%, rgba(22,7,11,0.96) 100%)'
@@ -314,7 +314,7 @@ export default function MusicManager({ isOpen, onClose, onTracksChange }: MusicM
                   <input
                     type="url"
                     placeholder="https://example.com/song.mp3"
-                    value={urlInput}
+                    value={urlInput ?? ''}
                     onChange={(e) => setUrlInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && addByUrl()}
                     className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"

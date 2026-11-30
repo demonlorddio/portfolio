@@ -128,7 +128,9 @@ export default function TerminalHeader() {
     setLines(prev => [...prev, { text: `${portfolioData.terminal.username}@${portfolioData.terminal.hostname}:~${portfolioData.terminal.promptSymbol} ${cmd}`, isCommand: true }]);
 
     // Scroll to bottom
-    setTimeout(() => containerRef.current?.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' }), 50);
+    setTimeout(() => {
+      containerRef.current?.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' });
+    }, 50);
 
     // Execute command
     const commandFn = commands[trimmed as keyof typeof commands];
@@ -185,14 +187,16 @@ export default function TerminalHeader() {
     }
   };
 
+  useEffect(() => {
+    // Initial focus set from runSequence, no need to re-run on every render
+    if (lines.length === 0) {
+      inputRef.current?.focus();
+    }
+  }, []);
+
   const scrollToBottom = () => {
     containerRef.current?.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' });
   };
-
-  useEffect(() => {
-    scrollToBottom();
-    inputRef.current?.focus();
-  }, [lines, showPrompt]);
 
   return (
     <div className="w-full max-w-4xl mx-auto mb-8">
@@ -206,8 +210,7 @@ export default function TerminalHeader() {
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }} />
           </div>
           <div className="flex-1 text-center text-xs text-[var(--color-muted-foreground)] font-mono">
-            {portfolioData.terminal.username}@{portfolioData.terminal.hostname}:~
-          </div>
+            {portfolioData.terminal.username}@{portfolioData.terminal.hostname}:~\n          </div>
           <div className="flex gap-1">
             <button className="w-3 h-3 rounded-full bg-[var(--color-muted)] hover:bg-[var(--color-muted-foreground)]/50 transition-colors" aria-label="Minimize" />
             <button className="w-3 h-3 rounded-full bg-[var(--color-muted)] hover:bg-[var(--color-muted-foreground)]/50 transition-colors" aria-label="Maximize" />
